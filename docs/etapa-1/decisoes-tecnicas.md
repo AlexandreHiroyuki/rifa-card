@@ -56,13 +56,15 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 **Trade-off:** Contatos únicos no banco; dois compradores não podem compartilhar o mesmo telefone/Instagram. Nome é atualizado no reuso; campos vazios são preenchidos se disponíveis.
 
-## 8. Reserva de números com delete no cancelamento
+## 8. Números só na confirmação (sequência contínua)
 
-**Decisão:** Números são PKs em `raffles`; cancelamento remove as linhas.
+**Decisão:** Linhas em `raffles` são criadas apenas em `confirmOrder`, a partir de `max(seq)+1`. Pedidos pendentes não têm números.
 
-**Por quê:** Libera o espaço numérico sem status “orphaned”. Confirmação usa `confirmed_at` para o que a carteira mostra como adquirido.
+**Por quê:** Cancelamentos e pedidos abandonados não geram buracos na sequência nem “consomem” números inutilizados.
 
-**Trade-off:** Histórico de números cancelados não fica na tabela `raffles` (só o pedido `cancelled`).
+**Trade-off:** Comprador só vê os números após o vendedor confirmar o PIX. UI de pendente mostra quantidade + mensagem explicativa.
+
+**Legado:** Pedidos criados antes desta mudança podem ter reservas; cancel ainda apaga essas linhas, e confirmar apenas carimba `confirmed_at` se já existirem.
 
 ## 9. Prefixo de número via env (`RAFFLE_PREFIX`)
 

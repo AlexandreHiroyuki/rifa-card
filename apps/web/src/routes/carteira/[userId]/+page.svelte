@@ -95,8 +95,12 @@
                     pending.totalAmount,
                   )}
                 </p>
-                <p class="mt-1 font-mono text-xs text-mist/75">
-                  {pending.numbers.join(", ")}
+                <p class="mt-1 text-xs text-mist/75">
+                  {#if pending.numbers.length > 0}
+                    <span class="font-mono">{pending.numbers.join(", ")}</span>
+                  {:else}
+                    Números serão atribuídos após a confirmação do pagamento
+                  {/if}
                 </p>
               </div>
             </div>

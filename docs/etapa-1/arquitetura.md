@@ -69,12 +69,12 @@ sequenceDiagram
 
   B->>W: POST formulário (/)
   W->>A: POST /api/orders
-  A->>DB: upsertBuyer + insert order + reserve raffles
-  A-->>W: orderId, numbers, pixCopyPaste
+  A->>DB: upsertBuyer + insert order (pending, sem números)
+  A-->>W: orderId, pixCopyPaste
   W->>B: redirect /pagamento/:orderId
   B->>W: abre /carteira/:userId
   W->>A: GET /api/wallet/:userId
-  A-->>W: pending + confirmedNumbers
+  A-->>W: pending (qty) + confirmedNumbers
 ```
 
 ### Confirmação pelo vendedor
@@ -90,15 +90,15 @@ sequenceDiagram
   W->>A: GET /api/dashboard/orders
   V->>W: Confirmar pedido
   W->>A: POST /api/dashboard/orders/:id/confirm
-  A->>DB: status=confirmed + confirmed_at (order + raffles)
-  Note over DB: Números passam a aparecer na carteira como adquiridos
+  A->>DB: aloca próximos números + status=confirmed
+  Note over DB: Sequência contínua a partir do maior número existente
 ```
 
 ### Cancelamento
 
 - `status → cancelled`
-- Linhas em `raffles` do pedido são **apagadas** (`ON DELETE CASCADE` no FK e delete explícito no serviço)
-- Números ficam livres para novos pedidos
+- Nenhum número foi reservado no pendente → a sequência **não avança**
+- Pedidos legados (pré-mudança) com linhas em `raffles` têm essas linhas apagadas no cancel
 
 ## Modelo de dados (resumo)
 

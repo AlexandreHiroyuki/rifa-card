@@ -26,9 +26,9 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: "22.14.0"
+        value: '22.14.0'
       - key: COOKIE_SECURE
-        value: "true"
+        value: 'true'
       - key: PUBLIC_APP_URL
         fromService:
           name: rifa-card
@@ -47,7 +47,7 @@ services:
       - key: PIX_MERCHANT_CITY
         value: SAO PAULO
       - key: PIX_MESSAGE
-        value: TamanduRifa - rifa Tamandutech
+        value: TamanduRifa 2026
       # Prompted once when creating the Blueprint
       - key: PIX_KEY
         sync: false
