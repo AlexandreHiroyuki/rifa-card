@@ -1,0 +1,20 @@
+{
+  "name": "rifa-card",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @rifa-card/api --filter @rifa-card/web --no-bail run dev",
+    "dev:lan": "node scripts/dev-lan.mjs",
+    "dev:api": "pnpm --filter @rifa-card/api dev",
+    "dev:web": "pnpm --filter @rifa-card/web dev",
+    "build": "pnpm --filter @rifa-card/shared build && pnpm --filter @rifa-card/web build && pnpm --filter @rifa-card/api build",
+    "start": "pnpm db:migrate && pnpm --filter @rifa-card/api start",
+    "db:generate": "pnpm --filter @rifa-card/api db:generate",
+    "db:migrate": "pnpm --filter @rifa-card/api db:migrate",
+    "db:studio": "pnpm --filter @rifa-card/api db:studio"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@11.15.1"
+}
