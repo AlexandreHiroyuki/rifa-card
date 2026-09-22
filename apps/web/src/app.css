@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* Tamandutech brand tokens (manual de marca) */
+@theme {
+  --color-deep: #062406;
+  --color-forest: #1a5933;
+  --color-leaf: #127d12;
+  --color-emerald: #009541;
+  --color-mint: #8ec49f;
+  --color-mist: #c7d9cd;
+  --color-stone: #75716b;
+  --color-charcoal: #191919;
+  --color-signal: #d20733;
+  --color-link: #0574ea;
+  --color-line: rgb(142 196 159 / 0.28);
+  --color-surface: rgb(6 36 6 / 0.72);
+
+  /* ROBO → Orbitron · Monument → Syne · Dogica → Pixelify · UI → Roboto */
+  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+  --font-subtitle: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Pixelify Sans", ui-monospace, monospace;
+  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-mist);
+  background-color: var(--color-deep);
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent 0 46%,
+      rgb(18 125 18 / 0.07) 46% 47%,
+      transparent 47% 100%
+    ),
+    linear-gradient(
+      -135deg,
+      transparent 0 62%,
+      rgb(142 196 159 / 0.06) 62% 63%,
+      transparent 63% 100%
+    ),
+    radial-gradient(ellipse 90% 55% at 50% -10%, #1a5933 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 100% 100%, #127d12 0%, transparent 45%),
+    linear-gradient(180deg, #062406 0%, #0a2e0c 45%, #062406 100%);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Circuit-node motif (elementos visuais do manual) */
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 12% 18%, #8ec49f 0 1.5px, transparent 2px),
+    radial-gradient(circle at 88% 22%, #009541 0 1.5px, transparent 2px),
+    radial-gradient(circle at 18% 78%, #8ec49f 0 1.5px, transparent 2px),
+    radial-gradient(circle at 92% 82%, #127d12 0 1.5px, transparent 2px),
+    linear-gradient(
+      90deg,
+      transparent 0 11%,
+      rgb(142 196 159 / 0.35) 11% 11.15%,
+      transparent 11.15% 87%,
+      rgb(0 149 65 / 0.35) 87% 87.15%,
+      transparent 87.15%
+    ),
+    linear-gradient(
+      0deg,
+      transparent 0 17%,
+      rgb(142 196 159 / 0.25) 17% 17.12%,
+      transparent 17.12% 77%,
+      rgb(18 125 18 / 0.25) 77% 77.12%,
+      transparent 77.12%
+    );
+}
+
+#app-root,
+body > div {
+  position: relative;
+  z-index: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+a,
+input,
+select {
+  touch-action: manipulation;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.font-subtitle {
+  font-family: var(--font-subtitle);
+  letter-spacing: 0.06em;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  line-height: 1.7;
+}
+
+.brand-panel {
+  border: 1px solid var(--color-line);
+  background: linear-gradient(
+    160deg,
+    rgb(26 89 51 / 0.55) 0%,
+    rgb(6 36 6 / 0.85) 100%
+  );
+  box-shadow: inset 0 1px 0 rgb(142 196 159 / 0.12);
+}
+
+.brand-cta {
+  background: linear-gradient(180deg, #00a84a 0%, #009541 55%, #127d12 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgb(0 149 65 / 0.28);
+}
+
+.brand-cta:active {
+  transform: scale(0.98);
+}
+
+.brand-input {
+  border: 1px solid var(--color-line);
+  background: rgb(6 36 6 / 0.55);
+  color: var(--color-mist);
+}
+
+.brand-input::placeholder {
+  color: rgb(199 217 205 / 0.45);
+}
+
+.brand-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(0 149 65 / 0.55);
+  border-color: var(--color-emerald);
+}

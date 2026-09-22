@@ -1,1 +1,137 @@
 # rifa-card
+
+Aplicação mobile-first para venda de rifas (Etapa 1 / MVP). Cada vendedor sobe a própria instância com a cota gratuita de infraestrutura.
+
+Stack: **SvelteKit + TypeScript + Zod** (front), **Hono + Drizzle + Postgres** (API), **pnpm** workspaces.
+
+## Funcionalidades (Etapa 1)
+
+- Formulário de compra com preço reativo (1 rifa = R$ 3,00; 2+ = R$ 2,50 cada) e desconto destacado
+- Página de pagamento PIX (copia e cola + QR Code)
+- Carteira do comprador por UUID (reutiliza o mesmo usuário se telefone ou Instagram coincidirem)
+- Dashboard do vendedor: pendentes, confirmar/cancelar, link/QR da carteira
+- Acesso ao dashboard protegido por `DASHBOARD_SECRET` (cookie httpOnly)
+
+## Pré-requisitos
+
+- Node.js 20+
+- pnpm 11+
+- Docker (Postgres local) **ou** qualquer Postgres acessível via `DATABASE_URL`
+
+## Setup
+
+```bash
+# 1. Dependências
+pnpm install
+
+# 2. Variáveis de ambiente
+cp .env.example .env
+# Edite .env: PIX_KEY, DASHBOARD_SECRET, etc.
+
+# 3. Banco de dados
+docker compose up -d
+pnpm db:migrate
+
+# 4. Desenvolvimento (API :3001 + Web :5173 com proxy /api)
+pnpm --filter @rifa-card/shared build
+pnpm dev
+```
+
+Abra [http://localhost:5173](http://localhost:5173).
+
+- Compra: `/`
+- Dashboard: `/dashboard` (senha = `DASHBOARD_SECRET`)
+
+### Testar no celular (mesma Wi‑Fi)
+
+```bash
+pnpm --filter @rifa-card/shared build   # se ainda não buildou o shared
+pnpm dev:lan
+```
+
+O script detecta o IP da LAN, sobe API + web em `0.0.0.0` e imprime a URL (ex.: `http://192.168.x.x:5173`). Abra essa URL no navegador do celular.
+
+- PC e celular na **mesma rede** (evite Wi‑Fi “convidado” / client isolation)
+- Se não carregar: no Windows, permita entrada TCP nas portas **5173** e **3001** (Firewall do Windows)
+- Links/QR da carteira usam o IP da LAN enquanto `dev:lan` estiver rodando
+
+## Deploy no Render (plano free)
+
+O arquivo [`render.yaml`](render.yaml) define um **Web Service** + **Postgres** free.
+
+1. Suba o repositório no GitHub/GitLab
+2. No [Render Dashboard](https://dashboard.render.com): **New → Blueprint** → selecione o repo
+3. Informe `PIX_KEY` e `DASHBOARD_SECRET` quando o Blueprint pedir
+4. Aguarde o primeiro deploy (`pnpm build` + `pnpm start`, que roda migrations e sobe a API servindo o front)
+
+Ou manualmente:
+
+| Campo | Valor |
+| --- | --- |
+| Root Directory | *(vazio — raiz do monorepo)* |
+| Build Command | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
+| Start Command | `pnpm start` |
+| Health Check Path | `/api/health` |
+
+Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_APP_URL` (`https://…onrender.com`), `DATABASE_URL` (do Postgres Render), `PIX_*`, `DASHBOARD_SECRET`, `COOKIE_SECURE=true`.
+
+### Limites do free (importante)
+
+- Web **dorme após 15 min** sem tráfego → ~1 min de cold start
+- Postgres free: **1 GB**, **1 por workspace**, **expira em 30 dias**, sem backup
+- Pre-deploy **não existe no free** — por isso `pnpm start` já roda `db:migrate`
+
+## Variáveis de ambiente
+
+| Variável | Descrição |
+| --- | --- |
+| `ORGANIZATION_NAME` | Nome da organização (ex.: Tamandutech) |
+| `EVENT_TITLE` | Título da rifa (ex.: TamanduRifa) |
+| `PUBLIC_APP_URL` | URL pública da app (links/QR da carteira) |
+| `DATABASE_URL` | Connection string Postgres |
+| `DATABASE_SSL` | Opcional: `true`/`false` para forçar TLS (auto em hosts Render/Neon) |
+| `PIX_KEY` | Chave PIX (e-mail, CPF, telefone ou EVP) |
+| `PIX_MERCHANT_NAME` | Nome no BR Code (máx. 25 chars) |
+| `PIX_MERCHANT_CITY` | Cidade no BR Code (máx. 15 chars) |
+| `PIX_MESSAGE` | Mensagem no BR Code (infoAdicional; opcional, até ~72 chars) |
+| `DASHBOARD_SECRET` | Senha do painel do vendedor |
+| `PORT` | Porta da API (padrão `3001`; Render define automaticamente) |
+| `COOKIE_SECURE` | `true` em produção HTTPS |
+
+## Scripts
+
+| Comando | Descrição |
+| --- | --- |
+| `pnpm dev` | API + front em paralelo (localhost) |
+| `pnpm dev:lan` | Igual ao `dev`, mas acessível pelo celular na Wi‑Fi |
+| `pnpm build` | Build de shared, web e api |
+| `pnpm start` | Migra o banco e sobe a API (serve `/api` + build estático do web) |
+| `pnpm db:generate` | Gera migration Drizzle |
+| `pnpm db:migrate` | Aplica migrations |
+
+## Produção (um processo por vendedor)
+
+1. Provisionar Postgres e preencher env (ou use o Blueprint do Render)
+2. `pnpm build && pnpm start`
+3. A API escuta em `PORT` e serve os arquivos estáticos do web
+
+Defina `PUBLIC_APP_URL` (HTTPS) e `COOKIE_SECURE=true`.
+
+## Estrutura
+
+```
+apps/web          SvelteKit (form, PIX, carteira, dashboard)
+apps/api          Hono + Drizzle
+packages/shared   Zod + regras de preço
+docs/             Plano, arquitetura, decisões e deploy (Etapa 1)
+render.yaml       Blueprint Render (free)
+```
+
+## Documentação
+
+Índice completo da Etapa 1: [`docs/README.md`](docs/README.md).
+
+## Roadmap
+
+- **Etapa 2:** login GitHub (Arctic) na dashboard; prefixo `YY-XXX` via env
+- **Etapa 3:** cartas colecionáveis sorteadas por número confirmado

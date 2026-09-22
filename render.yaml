@@ -1,0 +1,55 @@
+# Render Blueprint — free Web Service + free Postgres
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy: Dashboard → New → Blueprint → connect this repo
+# Or: https://dashboard.render.com/select-repo?type=blueprint
+#
+# Free plan notes:
+# - Web spins down after 15 min idle (~1 min cold start)
+# - Free Postgres expires after 30 days (no backups)
+# - No pre-deploy on free → migrations run in `pnpm start`
+
+databases:
+  - name: rifa-card-db
+    plan: free
+    databaseName: rifa_card
+    user: rifa
+
+services:
+  - type: web
+    name: rifa-card
+    runtime: node
+    plan: free
+    # Root of the monorepo (do not set rootDir to apps/api)
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: pnpm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: PUBLIC_APP_URL
+        fromService:
+          name: rifa-card
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rifa-card-db
+          property: connectionString
+      - key: ORGANIZATION_NAME
+        value: Tamandutech
+      - key: EVENT_TITLE
+        value: TamanduRifa
+      - key: PIX_MERCHANT_NAME
+        value: Tamandutech
+      - key: PIX_MERCHANT_CITY
+        value: SAO PAULO
+      - key: PIX_MESSAGE
+        value: TamanduRifa - rifa Tamandutech
+      # Prompted once when creating the Blueprint
+      - key: PIX_KEY
+        sync: false
+      - key: DASHBOARD_SECRET
+        sync: false
