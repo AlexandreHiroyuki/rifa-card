@@ -9,6 +9,7 @@ Stack: **SvelteKit + TypeScript + Zod** (front), **Hono + Drizzle + Postgres** (
 - Formulário de compra com preço reativo (1 rifa = R$ 3,00; 2+ = R$ 2,50 cada) e desconto destacado
 - Página de pagamento PIX (copia e cola + QR Code)
 - Carteira do comprador por UUID (reutiliza o mesmo usuário se telefone ou Instagram coincidirem)
+- Números da rifa atribuídos **somente na confirmação** do pagamento (sequência contínua)
 - Dashboard do vendedor: pendentes, confirmar/cancelar, link/QR da carteira
 - Acesso ao dashboard protegido por `DASHBOARD_SECRET` (cookie httpOnly)
 

@@ -307,12 +307,20 @@
 
     {#if openDrawers[order.orderId]}
       <div class="mt-2 rounded-xl bg-deep/60 px-3 py-3">
-        <p class="mb-2 text-xs text-stone">
-          {order.numbers.length} número(s)
-        </p>
-        <p class="font-mono text-xs leading-relaxed text-mist">
-          {order.numbers.join(", ")}
-        </p>
+        {#if order.numbers.length > 0}
+          <p class="mb-2 text-xs text-stone">
+            {order.numbers.length} número(s)
+          </p>
+          <p class="font-mono text-xs leading-relaxed text-mist">
+            {order.numbers.join(", ")}
+          </p>
+        {:else}
+          <p class="text-xs leading-relaxed text-mist/80">
+            {order.quantity}
+            {order.quantity === 1 ? "rifa" : "rifas"} — os números serão
+            atribuídos na sequência ao confirmar o pagamento.
+          </p>
+        {/if}
       </div>
     {/if}
 

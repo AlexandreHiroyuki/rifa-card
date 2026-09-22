@@ -88,50 +88,47 @@ async function upsertBuyer(input: CreateOrderInput): Promise<User> {
   return updated;
 }
 
-async function reserveRaffleNumbers(
+async function allocateRaffleNumbers(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   quantity: number,
   userId: string,
   orderId: string,
+  confirmedAt: Date,
 ): Promise<string[]> {
   const prefix = env.rafflePrefix || DEFAULT_RAFFLE_PREFIX;
 
-  return db.transaction(async (tx) => {
-    // Lock existing raffle rows so concurrent bookings don't collide
-    await tx.execute(sql`SELECT number FROM raffles FOR UPDATE`);
+  // Only confirmed orders own raffle rows — lock to keep the sequence contiguous
+  await tx.execute(sql`SELECT number FROM raffles FOR UPDATE`);
 
-    const existing = await tx
-      .select({ number: raffles.number })
-      .from(raffles);
+  const existing = await tx.select({ number: raffles.number }).from(raffles);
 
-    const used = new Set(
-      existing.map((row) => {
-        const parts = row.number.split("-");
-        return Number(parts[parts.length - 1]);
-      }),
-    );
+  let maxSeq = 0;
+  for (const row of existing) {
+    const parts = row.number.split("-");
+    const n = Number(parts[parts.length - 1]);
+    if (Number.isFinite(n) && n > maxSeq) maxSeq = n;
+  }
 
-    const numbers: string[] = [];
-    let seq = 1;
-    while (numbers.length < quantity) {
-      if (!used.has(seq)) {
-        numbers.push(formatRaffleNumber(prefix, seq));
-      }
-      seq += 1;
-      if (seq > 999_999) {
-        throw new Error("Limite de números de rifa excedido");
-      }
+  const numbers: string[] = [];
+  for (let i = 1; i <= quantity; i += 1) {
+    const seq = maxSeq + i;
+    if (seq > 999_999) {
+      throw new Error("Limite de números de rifa excedido");
     }
+    numbers.push(formatRaffleNumber(prefix, seq));
+  }
 
-    await tx.insert(raffles).values(
-      numbers.map((number) => ({
-        number,
-        userId,
-        orderId,
-      })),
-    );
+  await tx.insert(raffles).values(
+    numbers.map((number) => ({
+      number,
+      userId,
+      orderId,
+      orderedAt: confirmedAt,
+      confirmedAt,
+    })),
+  );
 
-    return numbers;
-  });
+  return numbers;
 }
 
 function pixForOrder(orderId: string, amount: number): string {
@@ -162,12 +159,7 @@ export async function createOrder(input: CreateOrderInput) {
     })
     .returning();
 
-  const numbers = await reserveRaffleNumbers(
-    input.quantity,
-    user.id,
-    order.id,
-  );
-
+  // Numbers are assigned only when the seller confirms payment
   const pixCopyPaste = pixForOrder(order.id, totalAmount);
 
   return {
@@ -178,7 +170,7 @@ export async function createOrder(input: CreateOrderInput) {
     unitPrice,
     totalAmount,
     discount,
-    numbers,
+    numbers: [] as string[],
     pixCopyPaste,
     status: order.status,
     createdAt: order.createdAt.toISOString(),
@@ -374,17 +366,37 @@ export async function confirmOrder(orderId: string) {
     }
 
     const now = new Date();
+
+    // Legacy pending orders may already have reserved rows — just stamp them.
+    // New flow: allocate contiguous numbers only at confirmation time.
+    const existingForOrder = await tx
+      .select({ number: raffles.number })
+      .from(raffles)
+      .where(eq(raffles.orderId, orderId));
+
+    let numbers: string[];
+    if (existingForOrder.length > 0) {
+      await tx
+        .update(raffles)
+        .set({ confirmedAt: now })
+        .where(eq(raffles.orderId, orderId));
+      numbers = existingForOrder.map((r) => r.number);
+    } else {
+      numbers = await allocateRaffleNumbers(
+        tx,
+        Number(order.quantity),
+        order.userId,
+        order.id,
+        now,
+      );
+    }
+
     await tx
       .update(orders)
       .set({ status: "confirmed", confirmedAt: now })
       .where(eq(orders.id, orderId));
 
-    await tx
-      .update(raffles)
-      .set({ confirmedAt: now })
-      .where(eq(raffles.orderId, orderId));
-
-    return { ok: true as const };
+    return { ok: true as const, numbers };
   });
 }
 
@@ -411,7 +423,7 @@ export async function cancelOrder(orderId: string) {
       };
     }
 
-    // Free numbers for reuse
+    // New flow has no rows yet; delete still clears any legacy reservations
     await tx.delete(raffles).where(eq(raffles.orderId, orderId));
     await tx
       .update(orders)

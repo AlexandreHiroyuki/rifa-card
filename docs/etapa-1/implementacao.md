@@ -122,8 +122,9 @@ Migration inicial: `apps/api/drizzle/0000_init.sql`
 ### Reserva de números
 
 1. Prefixo: `RAFFLE_PREFIX` ou `"10"`.
-2. Próximo inteiro livre (parse após o `-`), com lock (`FOR UPDATE`) na alocação.
+2. **Atribuição só na confirmação** (`confirmOrder`): próximos `quantity` números após o maior seq existente (sequência contínua).
 3. Formato: `` `${prefix}-${seq.padStart(3,"0")}` ``.
+4. Pedido pendente/cancelado não cria linhas em `raffles`.
 
 ## Reuso de carteira
 

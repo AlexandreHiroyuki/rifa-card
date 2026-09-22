@@ -52,8 +52,8 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 
 - **1 rifa = R$ 3,00**; **2+ = R$ 2,50** cada.
 - Números no formato `PREFIX-NNN` (padrão `10-001`, `10-002`, …).
-- Cancelamento **apaga** os números reservados do pedido (podem ser reatribuídos).
-- Confirmação marca `confirmed_at` em pedido e rifas; só números confirmados entram na lista “adquiridos” da carteira.
+- Números são **atribuídos só na confirmação** do pagamento (sequência contínua, sem buracos).
+- Pedidos pendentes/cancelados **não** consomem números da sequência.
 - `PUBLIC_APP_URL` define links/QR da carteira (localhost, LAN ou HTTPS de produção).
 
 ## Roadmap
