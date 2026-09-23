@@ -121,9 +121,9 @@ Migration inicial: `apps/api/drizzle/0000_init.sql`
 
 ### Reserva de números
 
-1. Prefixo: `RAFFLE_PREFIX` ou `"10"`.
+1. Prefixo: código do vendedor (`RAFFLE_PREFIX` ou `"10"`).
 2. **Atribuição só na confirmação** (`confirmOrder`): próximos `quantity` números após o maior seq existente (sequência contínua).
-3. Formato: `` `${prefix}-${seq.padStart(3,"0")}` ``.
+3. Formato: `` `${prefix}-${seq.padStart(3,"0")}` `` (ex.: `10-001`, `100-042`).
 4. Pedido pendente/cancelado não cria linhas em `raffles`.
 
 ## Reuso de carteira
@@ -177,7 +177,7 @@ Env: `PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_MESSAGE` (opciona
 | `PORT` | não | Default `3001` |
 | `HOST` | não | Default `0.0.0.0` |
 | `COOKIE_SECURE` | não | `true` em HTTPS |
-| `RAFFLE_PREFIX` | não | Default `10` |
+| `RAFFLE_PREFIX` | não | Código do vendedor (default `10`) |
 
 Modelo: `.env.example`.
 

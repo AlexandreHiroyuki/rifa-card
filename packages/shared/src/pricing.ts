@@ -25,9 +25,18 @@ export function formatBRL(value: number): string {
   });
 }
 
-/** Default prefix for Etapa 1; Etapa 2 will read from env. */
+/** Default seller code prefix (first vendor in the list). Format: `{prefix}-{NNN}`. */
 export const DEFAULT_RAFFLE_PREFIX = "10";
 
+/**
+ * Seller identifier embedded in raffle numbers (`{prefix}-{NNN}`).
+ * Usually 2 digits (`10`…`99`); from 100+ sellers it grows to 3+ digits (`100-001`).
+ */
+export function defaultRafflePrefix(): string {
+  return DEFAULT_RAFFLE_PREFIX;
+}
+
+/** Formats as `{prefix}-{NNN}` e.g. `10-001`, `100-042`. */
 export function formatRaffleNumber(prefix: string, sequence: number): string {
   return `${prefix}-${String(sequence).padStart(3, "0")}`;
 }

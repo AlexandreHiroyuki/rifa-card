@@ -68,9 +68,9 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 ## 9. Prefixo de número via env (`RAFFLE_PREFIX`)
 
-**Decisão:** Default `"10"`; configurável por env já na API.
+**Decisão:** Código do vendedor no número (`10-001`). Default `"10"` (primeiro da lista). Pode crescer para 3+ dígitos (`100-001`).
 
-**Por quê:** Antecipa Etapa 2 (prefixo por ano/vendedor) sem bloquear o MVP.
+**Por quê:** Cada instância identifica o vendedor no número sem confundir com ano.
 
 ## 10. Proxy Vite `/api` → `:3001` em desenvolvimento
 

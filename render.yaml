@@ -2,12 +2,9 @@
 # Docs: https://render.com/docs/blueprint-spec
 #
 # Deploy: Dashboard → New → Blueprint → connect this repo
-# Or: https://dashboard.render.com/select-repo?type=blueprint
 #
-# Free plan notes:
-# - Web spins down after 15 min idle (~1 min cold start)
-# - Free Postgres expires after 30 days (no backups)
-# - No pre-deploy on free → migrations run in `pnpm start`
+# GitHub OAuth App callback URL must be:
+#   https://YOUR-SERVICE.onrender.com/api/auth/github/callback
 
 databases:
   - name: rifa-card-db
@@ -42,6 +39,8 @@ services:
         value: Tamandutech
       - key: EVENT_TITLE
         value: TamanduRifa
+      - key: RAFFLE_PREFIX
+        value: '10'
       - key: PIX_MERCHANT_NAME
         value: Tamandutech
       - key: PIX_MERCHANT_CITY
@@ -51,5 +50,11 @@ services:
       # Prompted once when creating the Blueprint
       - key: PIX_KEY
         sync: false
-      - key: DASHBOARD_SECRET
+      - key: GITHUB_CLIENT_ID
         sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      - key: GITHUB_ALLOWED_LOGINS
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

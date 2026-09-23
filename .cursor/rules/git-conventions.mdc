@@ -1,0 +1,70 @@
+---
+description: Conventional Commits — messages and commit workflow for this repo
+alwaysApply: true
+---
+
+# Git — Conventional Commits
+
+All commit messages MUST follow [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+## Types
+
+| Type | Use when |
+| --- | --- |
+| `feat` | New user-facing capability |
+| `fix` | Bug fix |
+| `docs` | Documentation only |
+| `style` | Formatting; no logic change |
+| `refactor` | Code change that is neither fix nor feat |
+| `perf` | Performance improvement |
+| `test` | Adding or updating tests |
+| `build` | Build system, bundler, or dependencies |
+| `ci` | CI configuration |
+| `chore` | Maintenance that does not touch production code meaningfully |
+| `revert` | Reverts a previous commit |
+
+## Rules
+
+- Description: imperative mood, lowercase start preferred, **no trailing period**, max ~72 chars on the subject line
+- Scope (optional): short area — e.g. `api`, `web`, `auth`, `pix`, `docs`
+- Body: explain **why**, not only what; wrap at ~100 chars
+- Breaking change: `!` after type/scope **or** footer `BREAKING CHANGE: ...`
+- One logical change per commit; do not mix unrelated edits
+- Never commit secrets (`.env`, credentials, keys)
+- Do not amend commits unless the user explicitly asks and amend rules allow it
+- Do not push unless the user explicitly asks
+
+## Examples
+
+```
+feat(auth): replace dashboard password with GitHub OAuth
+
+fix(api): assign raffle numbers only on order confirm
+
+docs(etapa-2): document seller prefix and OAuth setup
+
+chore(deps): remove deprecated arctic package
+```
+
+```
+feat(api)!: drop DASHBOARD_SECRET login
+
+BREAKING CHANGE: dashboard auth now requires GitHub OAuth env vars.
+```
+
+## Bad
+
+```
+Updated stuff
+fix bug
+Feat: Add Login.
+WIP
+```
