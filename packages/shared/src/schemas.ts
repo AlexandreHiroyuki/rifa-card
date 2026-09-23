@@ -49,12 +49,6 @@ export const createOrderSchema = z
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 
-export const dashboardLoginSchema = z.object({
-  secret: z.string().min(1, "Senha obrigatória"),
-});
-
-export type DashboardLoginInput = z.infer<typeof dashboardLoginSchema>;
-
 export const publicConfigSchema = z.object({
   organizationName: z.string(),
   eventTitle: z.string(),
@@ -62,3 +56,8 @@ export const publicConfigSchema = z.object({
 });
 
 export type PublicConfig = z.infer<typeof publicConfigSchema>;
+
+export type DashboardUser = {
+  id: string;
+  login: string;
+};

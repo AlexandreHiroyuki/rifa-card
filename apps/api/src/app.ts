@@ -1,13 +1,17 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import {
-  createOrderSchema,
-  dashboardLoginSchema,
-} from "@rifa-card/shared";
+import { createOrderSchema } from "@rifa-card/shared";
 import { ZodError } from "zod";
-import { DASHBOARD_COOKIE, env } from "./env.js";
-import { requireDashboardAuth } from "./middleware/auth.js";
+import {
+  DASHBOARD_COOKIE,
+  GITHUB_OAUTH_STATE_COOKIE,
+  env,
+} from "./env.js";
+import {
+  getDashboardUserFromCookie,
+  requireDashboardAuth,
+} from "./middleware/auth.js";
 import {
   cancelOrder,
   confirmOrder,
@@ -16,9 +20,30 @@ import {
   getWallet,
   listDashboardOrders,
 } from "./services/orders.js";
+import {
+  createGitHubAuthorizationURL,
+  exchangeGitHubCode,
+  fetchGitHubUser,
+  generateOAuthState,
+  isGitHubLoginAllowed,
+} from "./lib/github.js";
+import { createDashboardSession } from "./lib/session.js";
 
 function zodErrorMessage(err: ZodError): string {
   return err.errors[0]?.message ?? "Dados inválidos";
+}
+
+const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+const OAUTH_STATE_MAX_AGE = 60 * 10;
+
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "Lax" as const,
+    path: "/",
+    secure: env.cookieSecure,
+    maxAge: SESSION_MAX_AGE,
+  };
 }
 
 export function createApp() {
@@ -74,30 +99,75 @@ export function createApp() {
   });
 
   app.get("/auth/dashboard", (c) => {
-    const cookie = getCookie(c, DASHBOARD_COOKIE);
-    return c.json({ authenticated: cookie === env.dashboardSecret });
+    const user = getDashboardUserFromCookie(c);
+    if (!user) {
+      return c.json({ authenticated: false });
+    }
+    return c.json({
+      authenticated: true,
+      user: { id: user.githubId, login: user.login },
+    });
   });
 
-  app.post("/auth/dashboard", async (c) => {
+  app.get("/auth/github", (c) => {
+    if (env.githubAllowedLogins.length === 0) {
+      return c.json(
+        {
+          error:
+            "GITHUB_ALLOWED_LOGINS não configurado — nenhum usuário pode acessar o dashboard",
+        },
+        500,
+      );
+    }
+
+    const state = generateOAuthState();
+    const url = createGitHubAuthorizationURL(state);
+
+    setCookie(c, GITHUB_OAUTH_STATE_COOKIE, state, {
+      httpOnly: true,
+      sameSite: "Lax",
+      path: "/",
+      secure: env.cookieSecure,
+      maxAge: OAUTH_STATE_MAX_AGE,
+    });
+
+    return c.redirect(url.toString());
+  });
+
+  app.get("/auth/github/callback", async (c) => {
+    const code = c.req.query("code");
+    const state = c.req.query("state");
+    const storedState = getCookie(c, GITHUB_OAUTH_STATE_COOKIE);
+    const dashboardUrl = `${env.publicAppUrl}/dashboard`;
+
+    deleteCookie(c, GITHUB_OAUTH_STATE_COOKIE, { path: "/" });
+
+    if (!code || !state || !storedState || state !== storedState) {
+      return c.redirect(`${dashboardUrl}?auth_error=invalid_state`);
+    }
+
     try {
-      const body = await c.req.json();
-      const { secret } = dashboardLoginSchema.parse(body);
-      if (secret !== env.dashboardSecret) {
-        return c.json({ error: "Senha incorreta" }, 401);
+      const accessToken = await exchangeGitHubCode(code);
+      const ghUser = await fetchGitHubUser(accessToken);
+
+      if (!isGitHubLoginAllowed(ghUser.login)) {
+        return c.redirect(`${dashboardUrl}?auth_error=not_allowed`);
       }
-      setCookie(c, DASHBOARD_COOKIE, env.dashboardSecret, {
-        httpOnly: true,
-        sameSite: "Lax",
-        path: "/",
-        secure: env.cookieSecure,
-        maxAge: 60 * 60 * 24 * 30,
-      });
-      return c.json({ ok: true });
+
+      const session = createDashboardSession(
+        {
+          githubId: String(ghUser.id),
+          login: ghUser.login,
+        },
+        env.sessionSecret,
+        SESSION_MAX_AGE,
+      );
+
+      setCookie(c, DASHBOARD_COOKIE, session, sessionCookieOptions());
+      return c.redirect(dashboardUrl);
     } catch (err) {
-      if (err instanceof ZodError) {
-        return c.json({ error: zodErrorMessage(err) }, 400);
-      }
-      return c.json({ error: "Falha no login" }, 500);
+      console.error("GitHub OAuth callback failed", err);
+      return c.redirect(`${dashboardUrl}?auth_error=oauth_failed`);
     }
   });
 
@@ -119,7 +189,7 @@ export function createApp() {
       if (!result.ok) {
         return c.json({ error: result.error }, result.status);
       }
-      return c.json({ ok: true });
+      return c.json({ ok: true, numbers: result.numbers });
     },
   );
 

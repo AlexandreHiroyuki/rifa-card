@@ -11,7 +11,8 @@ Stack: **SvelteKit + TypeScript + Zod** (front), **Hono + Drizzle + Postgres** (
 - Carteira do comprador por UUID (reutiliza o mesmo usuário se telefone ou Instagram coincidirem)
 - Números da rifa atribuídos **somente na confirmação** do pagamento (sequência contínua)
 - Dashboard do vendedor: pendentes, confirmar/cancelar, link/QR da carteira
-- Acesso ao dashboard protegido por `DASHBOARD_SECRET` (cookie httpOnly)
+- Acesso ao dashboard via **GitHub OAuth** (allowlist de usernames)
+- Prefixo de números `{códigoDoVendedor}-{NNN}` configurável (`RAFFLE_PREFIX`, default `10`)
 
 ## Pré-requisitos
 
@@ -27,7 +28,7 @@ pnpm install
 
 # 2. Variáveis de ambiente
 cp .env.example .env
-# Edite .env: PIX_KEY, DASHBOARD_SECRET, etc.
+# Edite .env: PIX_KEY, GITHUB_*, SESSION_SECRET, etc.
 
 # 3. Banco de dados
 docker compose up -d
@@ -62,19 +63,19 @@ O arquivo [`render.yaml`](render.yaml) define um **Web Service** + **Postgres** 
 
 1. Suba o repositório no GitHub/GitLab
 2. No [Render Dashboard](https://dashboard.render.com): **New → Blueprint** → selecione o repo
-3. Informe `PIX_KEY` e `DASHBOARD_SECRET` quando o Blueprint pedir
+3. Informe `PIX_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` e `GITHUB_ALLOWED_LOGINS` quando o Blueprint pedir (e configure o callback da OAuth App)
 4. Aguarde o primeiro deploy (`pnpm build` + `pnpm start`, que roda migrations e sobe a API servindo o front)
 
 Ou manualmente:
 
-| Campo | Valor |
-| --- | --- |
-| Root Directory | *(vazio — raiz do monorepo)* |
-| Build Command | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
-| Start Command | `pnpm start` |
-| Health Check Path | `/api/health` |
+| Campo             | Valor                                                             |
+| ----------------- | ----------------------------------------------------------------- |
+| Root Directory    | *(vazio — raiz do monorepo)*                                      |
+| Build Command     | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
+| Start Command     | `pnpm start`                                                      |
+| Health Check Path | `/api/health`                                                     |
 
-Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_APP_URL` (`https://…onrender.com`), `DATABASE_URL` (do Postgres Render), `PIX_*`, `DASHBOARD_SECRET`, `COOKIE_SECURE=true`.
+Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_APP_URL` (`https://…onrender.com`), `DATABASE_URL` (do Postgres Render), `PIX_*`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_ALLOWED_LOGINS`, `SESSION_SECRET`, `COOKIE_SECURE=true`.
 
 ### Limites do free (importante)
 
@@ -84,31 +85,36 @@ Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_AP
 
 ## Variáveis de ambiente
 
-| Variável | Descrição |
-| --- | --- |
-| `ORGANIZATION_NAME` | Nome da organização (ex.: Tamandutech) |
-| `EVENT_TITLE` | Título da rifa (ex.: TamanduRifa) |
-| `PUBLIC_APP_URL` | URL pública da app (links/QR da carteira) |
-| `DATABASE_URL` | Connection string Postgres |
-| `DATABASE_SSL` | Opcional: `true`/`false` para forçar TLS (auto em hosts Render/Neon) |
-| `PIX_KEY` | Chave PIX (e-mail, CPF, telefone ou EVP) |
-| `PIX_MERCHANT_NAME` | Nome no BR Code (máx. 25 chars) |
-| `PIX_MERCHANT_CITY` | Cidade no BR Code (máx. 15 chars) |
-| `PIX_MESSAGE` | Mensagem no BR Code (infoAdicional; opcional, até ~72 chars) |
-| `DASHBOARD_SECRET` | Senha do painel do vendedor |
-| `PORT` | Porta da API (padrão `3001`; Render define automaticamente) |
-| `COOKIE_SECURE` | `true` em produção HTTPS |
+| Variável                | Descrição                                                            |
+| ----------------------- | -------------------------------------------------------------------- |
+| `ORGANIZATION_NAME`     | Nome da organização (ex.: Tamandutech)                               |
+| `EVENT_TITLE`           | Título da rifa (ex.: TamanduRifa)                                    |
+| `PUBLIC_APP_URL`        | URL pública da app (links/QR da carteira)                            |
+| `DATABASE_URL`          | Connection string Postgres                                           |
+| `DATABASE_SSL`          | Opcional: `true`/`false` para forçar TLS (auto em hosts Render/Neon) |
+| `PIX_KEY`               | Chave PIX (e-mail, CPF, telefone ou EVP)                             |
+| `PIX_MERCHANT_NAME`     | Nome no BR Code (máx. 25 chars)                                      |
+| `PIX_MERCHANT_CITY`     | Cidade no BR Code (máx. 15 chars)                                    |
+| `PIX_MESSAGE`           | Mensagem no BR Code (infoAdicional; opcional, até ~72 chars)         |
+| `RAFFLE_PREFIX` | Código do vendedor nos números (default `10`; 3+ dígitos após 99 vendedores) |
+| `GITHUB_CLIENT_ID`      | OAuth App GitHub                                                     |
+| `GITHUB_CLIENT_SECRET`  | OAuth App GitHub                                                     |
+| `GITHUB_ALLOWED_LOGINS` | Usernames GitHub permitidos no dashboard (csv)                       |
+| `SESSION_SECRET`        | Segredo HMAC do cookie de sessão                                     |
+| `GITHUB_REDIRECT_URI`   | Opcional; default `{PUBLIC_APP_URL}/api/auth/github/callback`        |
+| `PORT`                  | Porta da API (padrão `3001`; Render define automaticamente)          |
+| `COOKIE_SECURE`         | `true` em produção HTTPS                                             |
 
 ## Scripts
 
-| Comando | Descrição |
-| --- | --- |
-| `pnpm dev` | API + front em paralelo (localhost) |
-| `pnpm dev:lan` | Igual ao `dev`, mas acessível pelo celular na Wi‑Fi |
-| `pnpm build` | Build de shared, web e api |
-| `pnpm start` | Migra o banco e sobe a API (serve `/api` + build estático do web) |
-| `pnpm db:generate` | Gera migration Drizzle |
-| `pnpm db:migrate` | Aplica migrations |
+| Comando            | Descrição                                                         |
+| ------------------ | ----------------------------------------------------------------- |
+| `pnpm dev`         | API + front em paralelo (localhost)                               |
+| `pnpm dev:lan`     | Igual ao `dev`, mas acessível pelo celular na Wi‑Fi               |
+| `pnpm build`       | Build de shared, web e api                                        |
+| `pnpm start`       | Migra o banco e sobe a API (serve `/api` + build estático do web) |
+| `pnpm db:generate` | Gera migration Drizzle                                            |
+| `pnpm db:migrate`  | Aplica migrations                                                 |
 
 ## Produção (um processo por vendedor)
 
@@ -134,5 +140,6 @@ render.yaml       Blueprint Render (free)
 
 ## Roadmap
 
-- **Etapa 2:** login GitHub (Arctic) na dashboard; prefixo `YY-XXX` via env
+- **Etapa 1:** MVP venda + PIX manual + dashboard por senha ✅
+- **Etapa 2 (atual):** login GitHub (OAuth 2.0) na dashboard; código do vendedor nos números via env
 - **Etapa 3:** cartas colecionáveis sorteadas por número confirmado

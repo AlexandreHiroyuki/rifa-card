@@ -1,4 +1,5 @@
-import { loadDotenv } from "./lib/load-dotenv.js";
+import { defaultRafflePrefix } from '@rifa-card/shared';
+import { loadDotenv } from './lib/load-dotenv.js';
 
 loadDotenv();
 
@@ -10,20 +11,41 @@ function required(name: string): string {
   return value;
 }
 
+function parseAllowedLogins(raw: string | undefined): string[] {
+  if (!raw?.trim()) return [];
+  return raw
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+const publicAppUrl = required('PUBLIC_APP_URL').replace(/\/$/, '');
+
 export const env = {
   port: Number(process.env.PORT ?? 3001),
-  organizationName: required("ORGANIZATION_NAME"),
-  eventTitle: required("EVENT_TITLE"),
-  publicAppUrl: required("PUBLIC_APP_URL").replace(/\/$/, ""),
-  databaseUrl: required("DATABASE_URL"),
-  pixKey: required("PIX_KEY"),
-  pixMerchantName: required("PIX_MERCHANT_NAME"),
-  pixMerchantCity: required("PIX_MERCHANT_CITY"),
+  organizationName: required('ORGANIZATION_NAME'),
+  eventTitle: required('EVENT_TITLE'),
+  publicAppUrl,
+  databaseUrl: required('DATABASE_URL'),
+  pixKey: required('PIX_KEY'),
+  pixMerchantName: required('PIX_MERCHANT_NAME'),
+  pixMerchantCity: required('PIX_MERCHANT_CITY'),
   /** Mensagem exibida ao pagador no PIX (infoAdicional / EMV 26-02). */
-  pixMessage: process.env.PIX_MESSAGE?.trim() || "",
-  dashboardSecret: required("DASHBOARD_SECRET"),
-  cookieSecure: process.env.COOKIE_SECURE === "true",
-  rafflePrefix: process.env.RAFFLE_PREFIX?.trim() || "10",
+  pixMessage: process.env.PIX_MESSAGE?.trim() || '',
+  cookieSecure: process.env.COOKIE_SECURE === 'true',
+  /** Seller code in raffle numbers (`{prefix}-{NNN}`). Default `10`. */
+  rafflePrefix: process.env.RAFFLE_PREFIX?.trim() || defaultRafflePrefix(),
+
+  githubClientId: required('GITHUB_CLIENT_ID'),
+  githubClientSecret: required('GITHUB_CLIENT_SECRET'),
+  /** Comma-separated GitHub usernames allowed on the dashboard. */
+  githubAllowedLogins: parseAllowedLogins(process.env.GITHUB_ALLOWED_LOGINS),
+  /** Used to HMAC-sign the dashboard session cookie. */
+  sessionSecret: required('SESSION_SECRET'),
+  githubRedirectUri:
+    process.env.GITHUB_REDIRECT_URI?.trim() ||
+    `${publicAppUrl}/api/auth/github/callback`
 };
 
-export const DASHBOARD_COOKIE = "rifa_dashboard";
+export const DASHBOARD_COOKIE = 'rifa_dashboard';
+export const GITHUB_OAUTH_STATE_COOKIE = 'rifa_github_oauth_state';

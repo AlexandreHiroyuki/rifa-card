@@ -51,7 +51,7 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 ## Premissas de produto
 
 - **1 rifa = R$ 3,00**; **2+ = R$ 2,50** cada.
-- Números no formato `PREFIX-NNN` (padrão `10-001`, `10-002`, …).
+- Números no formato `{códigoDoVendedor}-{NNN}` (padrão `10-001`; código com 3+ dígitos a partir de 100 vendedores).
 - Números são **atribuídos só na confirmação** do pagamento (sequência contínua, sem buracos).
 - Pedidos pendentes/cancelados **não** consomem números da sequência.
 - `PUBLIC_APP_URL` define links/QR da carteira (localhost, LAN ou HTTPS de produção).
@@ -61,10 +61,10 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 | Etapa | Foco |
 | --- | --- |
 | **1 (atual)** | MVP venda + PIX manual + dashboard por senha |
-| **2** | Login GitHub (Arctic) na dashboard; prefixo de número via env (`YY-XXX`) |
+| **2 (atual)** | Login GitHub (OAuth 2.0) na dashboard; código do vendedor nos números via env |
 | **3** | Cartas colecionáveis sorteadas por número confirmado |
 
-> Nota: `RAFFLE_PREFIX` já é lido da env na API (default `10`). A Etapa 2 formaliza o modelo de prefixo e troca o gate da dashboard por OAuth.
+> Etapa 2 remove `DASHBOARD_SECRET` e usa OAuth + `SESSION_SECRET` / allowlist.
 
 ## Critérios de pronto (Etapa 1)
 
