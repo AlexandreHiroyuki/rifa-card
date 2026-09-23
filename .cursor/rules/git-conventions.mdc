@@ -51,7 +51,7 @@ fix(api): assign raffle numbers only on order confirm
 
 docs(etapa-2): document seller prefix and OAuth setup
 
-chore(deps): remove deprecated arctic package
+chore(deps): remove unused OAuth client dependency
 ```
 
 ```
