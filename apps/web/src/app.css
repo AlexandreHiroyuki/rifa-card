@@ -31,7 +31,9 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-mist);
-  background-color: var(--color-deep);
+  /* Backdrop blacks mapped from the former green depth scale.
+     Element greens (panels, CTAs, circuit motif) stay on brand tokens. */
+  background-color: #0a0a0a;
   background-image:
     linear-gradient(
       135deg,
@@ -45,9 +47,9 @@ body {
       rgb(142 196 159 / 0.06) 62% 63%,
       transparent 63% 100%
     ),
-    radial-gradient(ellipse 90% 55% at 50% -10%, #1a5933 0%, transparent 60%),
-    radial-gradient(ellipse 70% 40% at 100% 100%, #127d12 0%, transparent 45%),
-    linear-gradient(180deg, #062406 0%, #0a2e0c 45%, #062406 100%);
+    radial-gradient(ellipse 90% 55% at 50% -10%, #1a1a1a 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 100% 100%, #161616 0%, transparent 45%),
+    linear-gradient(180deg, #0a0a0a 0%, #121212 45%, #0a0a0a 100%);
   background-attachment: fixed;
   -webkit-tap-highlight-color: transparent;
 }
