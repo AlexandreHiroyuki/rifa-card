@@ -9,5 +9,7 @@
 | [Etapa 1 — Deploy](./etapa-1/deploy.md) | Local, LAN e Render free |
 | [Etapa 2 — Plano](./etapa-2/plano.md) | OAuth GitHub + código do vendedor nos números |
 | [Etapa 2 — Implementação](./etapa-2/implementacao.md) | Rotas auth, sessão, allowlist |
+| [Etapa 3 — Plano](./etapa-3/plano.md) | Cartas colecionáveis por número confirmado |
+| [Etapa 3 — Implementação](./etapa-3/implementacao.md) | Catálogo, `card_index`, draw, UI da carteira |
 
 Setup rápido: [`README.md`](../README.md) na raiz.

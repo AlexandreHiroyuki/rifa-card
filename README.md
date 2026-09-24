@@ -1,15 +1,16 @@
 # rifa-card
 
-Aplicação mobile-first para venda de rifas (Etapa 1 / MVP). Cada vendedor sobe a própria instância com a cota gratuita de infraestrutura.
+Aplicação mobile-first para venda de rifas (Etapas 1–3). Cada vendedor sobe a própria instância com a cota gratuita de infraestrutura.
 
 Stack: **SvelteKit + TypeScript + Zod** (front), **Hono + Drizzle + Postgres** (API), **pnpm** workspaces.
 
-## Funcionalidades (Etapa 1)
+## Funcionalidades
 
 - Formulário de compra com preço reativo (1 rifa = R$ 3,00; 2+ = R$ 2,50 cada) e desconto destacado
 - Página de pagamento PIX (copia e cola + QR Code)
 - Carteira do comprador por UUID (reutiliza o mesmo usuário se telefone ou Instagram coincidirem)
 - Números da rifa atribuídos **somente na confirmação** do pagamento (sequência contínua)
+- **Cartas colecionáveis**: após confirmação, o comprador sorteia uma carta por número na carteira (visão Números / Cartas)
 - Dashboard do vendedor: pendentes, confirmar/cancelar, link/QR da carteira
 - Acesso ao dashboard via **GitHub OAuth** (allowlist de usernames)
 - Prefixo de números `{códigoDoVendedor}-{NNN}` configurável (`RAFFLE_PREFIX`, default `10`)
@@ -35,6 +36,7 @@ docker compose up -d
 pnpm db:migrate
 
 # 4. Desenvolvimento (API :3001 + Web :5173 com proxy /api)
+#    sobe também o watch do @rifa-card/shared (catálogo de cartas)
 pnpm --filter @rifa-card/shared build
 pnpm dev
 ```
@@ -42,7 +44,7 @@ pnpm dev
 Abra [http://localhost:5173](http://localhost:5173).
 
 - Compra: `/`
-- Dashboard: `/dashboard` (senha = `DASHBOARD_SECRET`)
+- Dashboard: `/dashboard` (GitHub OAuth)
 
 ### Testar no celular (mesma Wi‑Fi)
 
@@ -109,7 +111,9 @@ Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_AP
 
 | Comando            | Descrição                                                         |
 | ------------------ | ----------------------------------------------------------------- |
-| `pnpm dev`         | API + front em paralelo (localhost)                               |
+| `pnpm dev`         | Shared (watch) + API + front                                      |
+| `pnpm dev:web`     | Shared (watch) + front                                            |
+| `pnpm dev:api`     | Shared (watch) + API                                              |
 | `pnpm dev:lan`     | Igual ao `dev`, mas acessível pelo celular na Wi‑Fi               |
 | `pnpm build`       | Build de shared, web e api                                        |
 | `pnpm start`       | Migra o banco e sobe a API (serve `/api` + build estático do web) |
@@ -129,17 +133,66 @@ Defina `PUBLIC_APP_URL` (HTTPS) e `COOKIE_SECURE=true`.
 ```
 apps/web          SvelteKit (form, PIX, carteira, dashboard)
 apps/api          Hono + Drizzle
-packages/shared   Zod + regras de preço
-docs/             Plano, arquitetura, decisões e deploy (Etapa 1)
+packages/shared   Zod + preço + catálogo de cartas
+docs/             Planos e implementações por etapa
 render.yaml       Blueprint Render (free)
 ```
 
+## Adicionar uma carta nova
+
+O catálogo é **hardcoded** — novas cartas entram via PR. Não há admin nem upload dinâmico.
+
+### 1. Escolha o próximo índice
+
+Em [`packages/shared/src/cards.ts`](packages/shared/src/cards.ts), use o **maior `index` existente + 1**.
+
+- Índices começam em `1` (`0` = rifa ainda sem carta)
+- **Nunca** renumerar ou reutilizar índices já usados em produção (rifas no banco guardam esse número)
+
+### 2. Adicione a arte
+
+Coloque o arquivo em `apps/web/static/cards/` (ex.: `09-minha-carta.svg`).
+
+- Preferível SVG (leve) ou PNG
+- Nome sugerido: `{índice com 2 dígitos}-{slug}.{ext}` → `09-servo.svg`
+- O front serve em `/cards/...` (ex.: `/cards/09-servo.svg`)
+
+### 3. Registre no catálogo
+
+Em `COLLECTIBLE_CARDS`, acrescente um objeto:
+
+```ts
+{
+  index: 9, // único e estável
+  title: "Servo Nervoso",
+  description: "Treme de emoção a cada PWM. Às vezes acerta o ângulo.",
+  image: "/cards/09-servo.svg",
+  rarity: "uncommon", // common | uncommon | rare | epic | legendary
+},
+```
+
+| Campo | Regras |
+| --- | --- |
+| `index` | Inteiro ≥ 1, único, nunca reutilizado |
+| `title` | Nome curto da carta |
+| `description` | 1–2 frases (flavor text) |
+| `image` | Caminho público começando com `/cards/` |
+| `rarity` | Define borda/fundo na carteira |
+
+### 4. Confira no front
+
+Com `pnpm dev` ou `pnpm dev:web`, o shared já roda em watch — salve `cards.ts` e recarregue a carteira. (Na primeira vez, ou se o `dist` estiver velho: `pnpm --filter @rifa-card/shared build`.)
+
+### 5. Abra o PR
+
+Descreva título, raridade e motivação. Detalhes técnicos: [`docs/etapa-3/implementacao.md`](docs/etapa-3/implementacao.md).
+
 ## Documentação
 
-Índice completo da Etapa 1: [`docs/README.md`](docs/README.md).
+Índice por etapa: [`docs/README.md`](docs/README.md).
 
 ## Roadmap
 
-- **Etapa 1:** MVP venda + PIX manual + dashboard por senha ✅
-- **Etapa 2 (atual):** login GitHub (OAuth 2.0) na dashboard; código do vendedor nos números via env
-- **Etapa 3:** cartas colecionáveis sorteadas por número confirmado
+- **Etapa 1:** MVP venda + PIX manual + dashboard ✅
+- **Etapa 2:** login GitHub (OAuth) + código do vendedor nos números ✅
+- **Etapa 3:** cartas colecionáveis por número confirmado ✅

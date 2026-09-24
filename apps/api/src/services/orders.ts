@@ -2,9 +2,12 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   DEFAULT_RAFFLE_PREFIX,
   formatRaffleNumber,
+  getCardByIndex,
   getDiscount,
   getTotalPrice,
   getUnitPrice,
+  pickRandomCardIndex,
+  UNDRAWN_CARD_INDEX,
   type CreateOrderInput,
 } from "@rifa-card/shared";
 import { db } from "../db/index.js";
@@ -255,8 +258,8 @@ export async function getWallet(userId: string) {
     }),
   );
 
-  const confirmedNumbers = await db
-    .select({ number: raffles.number })
+  const confirmed = await db
+    .select({ number: raffles.number, cardIndex: raffles.cardIndex })
     .from(raffles)
     .where(and(eq(raffles.userId, userId), isNotNull(raffles.confirmedAt)))
     .orderBy(asc(raffles.number));
@@ -269,11 +272,90 @@ export async function getWallet(userId: string) {
       phone: user.phone,
     },
     pending,
-    confirmedNumbers: confirmedNumbers.map((n) => n.number),
+    confirmed: confirmed.map((r) => ({
+      number: r.number,
+      cardIndex: r.cardIndex,
+    })),
+    confirmedNumbers: confirmed.map((r) => r.number),
     organizationName: env.organizationName,
     eventTitle: env.eventTitle,
     walletUrl: `${env.publicAppUrl}/carteira/${user.id}`,
   };
+}
+
+export async function drawRaffleCard(userId: string, raffleNumber: string) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(raffles)
+      .where(
+        and(eq(raffles.number, raffleNumber), eq(raffles.userId, userId)),
+      )
+      .limit(1);
+
+    if (!row) {
+      return {
+        ok: false as const,
+        error: "Número não encontrado nesta carteira",
+        status: 404 as const,
+      };
+    }
+    if (!row.confirmedAt) {
+      return {
+        ok: false as const,
+        error: "Só é possível sortear cartas de números confirmados",
+        status: 400 as const,
+      };
+    }
+
+    if (row.cardIndex !== UNDRAWN_CARD_INDEX) {
+      const card = getCardByIndex(row.cardIndex);
+      return {
+        ok: true as const,
+        number: row.number,
+        cardIndex: row.cardIndex,
+        card: card ?? null,
+        alreadyDrawn: true as const,
+      };
+    }
+
+    const cardIndex = pickRandomCardIndex();
+    const [updated] = await tx
+      .update(raffles)
+      .set({ cardIndex })
+      .where(
+        and(
+          eq(raffles.number, raffleNumber),
+          eq(raffles.userId, userId),
+          eq(raffles.cardIndex, UNDRAWN_CARD_INDEX),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      const [again] = await tx
+        .select()
+        .from(raffles)
+        .where(eq(raffles.number, raffleNumber))
+        .limit(1);
+      const card = again ? getCardByIndex(again.cardIndex) : undefined;
+      return {
+        ok: true as const,
+        number: raffleNumber,
+        cardIndex: again?.cardIndex ?? cardIndex,
+        card: card ?? null,
+        alreadyDrawn: true as const,
+      };
+    }
+
+    return {
+      ok: true as const,
+      number: updated.number,
+      cardIndex: updated.cardIndex,
+      card: getCardByIndex(updated.cardIndex) ?? null,
+      alreadyDrawn: false as const,
+    };
+  });
 }
 
 async function attachOrderDetails(orderRows: (typeof orders.$inferSelect)[]) {

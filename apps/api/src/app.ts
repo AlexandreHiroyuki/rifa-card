@@ -16,6 +16,7 @@ import {
   cancelOrder,
   confirmOrder,
   createOrder,
+  drawRaffleCard,
   getOrderById,
   getWallet,
   listDashboardOrders,
@@ -96,6 +97,21 @@ export function createApp() {
       return c.json({ error: "Carteira não encontrada" }, 404);
     }
     return c.json(wallet);
+  });
+
+  app.post("/wallet/:userId/raffles/:number/draw", async (c) => {
+    const userId = c.req.param("userId");
+    const number = decodeURIComponent(c.req.param("number"));
+    const result = await drawRaffleCard(userId, number);
+    if (!result.ok) {
+      return c.json({ error: result.error }, result.status);
+    }
+    return c.json({
+      number: result.number,
+      cardIndex: result.cardIndex,
+      card: result.card,
+      alreadyDrawn: result.alreadyDrawn,
+    });
   });
 
   app.get("/auth/dashboard", (c) => {
