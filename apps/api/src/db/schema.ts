@@ -1,5 +1,6 @@
 import {
   index,
+  integer,
   numeric,
   pgEnum,
   pgTable,
@@ -59,6 +60,8 @@ export const raffles = pgTable(
       .defaultNow()
       .notNull(),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** 0 = ainda não sorteada; 1+ = índice no catálogo hardcoded */
+    cardIndex: integer("card_index").notNull().default(0),
   },
   (table) => [
     index("raffles_user_id_idx").on(table.userId),
