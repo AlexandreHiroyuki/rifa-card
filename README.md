@@ -68,7 +68,8 @@ O script detecta o IP da LAN, sobe API + web em `0.0.0.0` e imprime a URL (ex.: 
 3. Importe o repo no [Vercel](https://vercel.com) (root = monorepo; usa `vercel.json`)
 4. Configure as demais env da tabela abaixo (**Production** + **Preview**; banco também no **Build**)
 5. Callback OAuth: `https://SEU-DOMINIO/api/auth/github/callback`
-6. Opcional: `PUBLIC_APP_URL` no domínio customizado (senão usa `https://$VERCEL_URL`)
+6. `PUBLIC_APP_URL` no domínio customizado (**Build** + Runtime; senão usa `https://$VERCEL_URL` no build/runtime)
+7. Preview WhatsApp: após o deploy, valide com [Sharing Debugger](https://developers.facebook.com/tools/debug/) ou cole a URL no WhatsApp
 
 Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md).
 
@@ -77,9 +78,9 @@ Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`d
 
 | Variável                | Descrição                                                            |
 | ----------------------- | -------------------------------------------------------------------- |
-| `ORGANIZATION_NAME`     | Nome da organização (ex.: Tamandutech)                               |
-| `EVENT_TITLE`           | Título da rifa (ex.: TamanduRifa)                                    |
-| `PUBLIC_APP_URL`        | URL pública (links/QR); na Vercel pode omitir e usar `$VERCEL_URL`   |
+| `ORGANIZATION_NAME`     | Nome da organização (ex.: Tamandutech); também no **Build** (OG)     |
+| `EVENT_TITLE`           | Título da rifa (ex.: TamanduRifa); também no **Build** (OG)          |
+| `PUBLIC_APP_URL`        | URL pública (links/QR + `og:url`/`og:image`); Vercel: `$VERCEL_URL`  |
 | `DATABASE_URL`          | Postgres runtime (Neon: use a URL **pooled** `-pooler`)              |
 | `DATABASE_URL_UNPOOLED` | Neon: URL **direct** para migrations / drizzle-kit (opcional local)  |
 | `DATABASE_SSL`          | Opcional: `true`/`false` para forçar TLS (auto em Neon/`sslmode=require`) |
@@ -95,6 +96,9 @@ Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`d
 | `GITHUB_REDIRECT_URI`   | Opcional; default `{PUBLIC_APP_URL}/api/auth/github/callback`        |
 | `PORT`                  | Porta da API em **local** (padrão `3001`)                            |
 | `COOKIE_SECURE`         | `true` em HTTPS; na Vercel default `true` se omitido                 |
+| `PUBLIC_OG_DESCRIPTION` | Opcional; texto do preview WhatsApp/OG (senão gera a partir do título) |
+
+Open Graph (SPA estático): tags em `apps/web/src/app.html`, imagem `apps/web/static/og-image.png`. O build do service `web` precisa de `PUBLIC_APP_URL` (ou `VERCEL_URL`) + `ORGANIZATION_NAME`/`EVENT_TITLE` no escopo **Build**.
 
 ## Scripts
 
