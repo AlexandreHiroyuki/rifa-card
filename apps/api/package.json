@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/standalone.ts",
     "build": "tsc",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "start": "node dist/standalone.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@types/node": "^22.13.10",
     "drizzle-kit": "^0.30.5",
+    "esbuild": "^0.28.2",
     "typescript": "^5.8.2"
   }
 }

@@ -181,12 +181,12 @@ vercel dev
 | | Render | Vercel |
 | --- | --- | --- |
 | Processo | 1 web Node serve API + estáticos | 2 services + rewrites |
-| Entry API | `apps/api/src/standalone.ts` | `apps/api/src/index.ts` (`export default`) |
+| Entry API | `apps/api/src/standalone.ts` | `apps/api/dist/index.js` (esbuild bundle de `src/index.ts`) |
 | Migrate | `pnpm start` | `buildCommand` da service `api` |
 | Postgres | Blueprint free | **Neon** (pooled + unpooled) |
 
-> **Entrypoint Vercel:** `@vercel/hono` só aceita arquivos cujo conteúdo importa `"hono"` e cujo nome está na lista (`index` / `server` / `app`, com ou sem `src/`). O entry serverless **precisa** ser `src/index.ts` (com `import … from "hono"`). O processo Node longo fica em `standalone.ts` de propósito — se chamar `serve()` num arquivo detectável, a Function sobe e quebra com `FUNCTION_INVOCATION_FAILED`.
-
+> **Entrypoint Vercel:** `@vercel/hono` só aceita arquivos cujo conteúdo importa `"hono"` e cujo nome está na lista (`index` / `server` / `app`). O build da service `api` gera `dist/index.js` via esbuild (`build:vercel`) com `outputDirectory: dist`, embebendo `@rifa-card/shared`. O processo Node longo fica em `standalone.ts` (fora dessa lista) — `serve()` em entry detectável quebra com `FUNCTION_INVOCATION_FAILED`.
+> Se a Function bootar sem env, responde JSON `503 { "error": "boot_failed", "message": "…" }` em vez do erro genérico da Vercel.
 ## TLS / Postgres hospedado
 
 `apps/api/src/db/options.ts` ativa `ssl: "require"` automaticamente para URLs Render/Neon/Supabase ou `sslmode=require`. Override: `DATABASE_SSL=true|false`.

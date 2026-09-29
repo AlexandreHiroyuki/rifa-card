@@ -5,7 +5,8 @@
       "root": "apps/api",
       "framework": "hono",
       "installCommand": "cd ../.. && corepack enable && pnpm install --frozen-lockfile",
-      "buildCommand": "cd ../.. && pnpm --filter @rifa-card/shared build && pnpm --filter @rifa-card/api build && pnpm db:migrate"
+      "buildCommand": "cd ../.. && pnpm --filter @rifa-card/shared build && pnpm --filter @rifa-card/api build:vercel && pnpm db:migrate",
+      "outputDirectory": "dist"
     },
     "web": {
       "root": "apps/web",
