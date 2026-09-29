@@ -120,6 +120,8 @@ Um único projeto Vercel com **dois services**:
 | `web` | `apps/web` | `/(.*)` | SPA SvelteKit (adapter-static) |
 | `api` | `apps/api` | `/api/(.*)` | Hono + Drizzle (Vercel Function) |
 
+O front continua chamando `/api/...` no mesmo domínio (como o proxy Vite em dev). **Não há binding service→service**: o browser fala com a API pela rewrite pública; nenhum código server-side chama o outro service hoje.
+
 O front é SPA (`adapter-static` + `fallback: index.html`). A service `web` inclui rewrite `/(.*) → /index.html` para rotas como `/dashboard` e `/carteira/...` (arquivos estáticos existentes continuam sendo servidos primeiro).
 
 ### Postgres: Neon
