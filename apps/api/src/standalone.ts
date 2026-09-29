@@ -10,13 +10,17 @@ import { env } from "./env.js";
 /**
  * Long-running Node entry (local `pnpm dev:api`, Render `pnpm start`).
  * On Vercel the Hono app is the default export from `./index.ts` instead.
+ *
+ * Filename must NOT be `server.ts` / `index.ts` / `app.ts`: `@vercel/hono`
+ * treats those as serverless entry candidates. This file calls `serve()`, which
+ * is invalid on Vercel Functions.
  */
 const root = new Hono();
 const api = createApp();
 root.route("/", api);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// dist/server.js -> ../../web/build
+// dist/standalone.js -> ../../web/build
 const webDist = path.resolve(__dirname, "../../web/build");
 
 if (existsSync(webDist)) {
