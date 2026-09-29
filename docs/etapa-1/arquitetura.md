@@ -3,22 +3,22 @@
 ## Visão geral
 
 ```
-┌─────────────┐     /api/* (proxy em dev)      ┌──────────────────┐
-│  SvelteKit  │ ─────────────────────────────► │  Hono (Node)     │
-│  apps/web   │◄──── JSON / cookies ───────────│  apps/api        │
-└─────────────┘                                └────────┬─────────┘
-                                                        │
-                                                        ▼
-                                               ┌──────────────────┐
-                                               │  Postgres        │
-                                               │  (Docker/Render) │
-                                               └──────────────────┘
+┌─────────────┐     /api/* (proxy em dev / rewrite Vercel)   ┌──────────────────┐
+│  SvelteKit  │ ───────────────────────────────────────────► │  Hono            │
+│  apps/web   │◄──── JSON / cookies ─────────────────────────│  apps/api        │
+└─────────────┘                                              └────────┬─────────┘
+                                                                      │
+                                                                      ▼
+                                                             ┌──────────────────┐
+                                                             │  Postgres (Neon) │
+                                                             │  (Docker local)  │
+                                                             └──────────────────┘
 
-Produção (um processo):
-  Hono serve /api/*  +  arquivos estáticos de apps/web/build
+Produção (Vercel Services):
+  web → SPA estática   |   api → Function Hono   |   Neon pooled + unpooled
 ```
 
-Cada vendedor = **uma instância** (um Web Service + um Postgres). Não há multi-tenancy na Etapa 1.
+Cada vendedor = **uma instância** (um projeto Vercel + um Neon). Não há multi-tenancy na Etapa 1.
 
 ## Monorepo (pnpm workspaces)
 
@@ -33,7 +33,7 @@ rifa-card/
 │   └── dev-lan.mjs   # Dev acessível na Wi‑Fi
 ├── docs/             # Esta documentação
 ├── docker-compose.yml
-├── render.yaml
+├── vercel.json       # Vercel Services (web + api)
 └── package.json
 ```
 
@@ -54,7 +54,7 @@ rifa-card/
 | PIX | BR Code EMV estático (sem PSP) |
 | QR no browser | `qrcode` |
 | Pacotes | pnpm 11 workspaces |
-| Deploy | Render Blueprint (Node + Postgres free) |
+| Deploy | **Vercel Services** + **Neon** (Render abandonado) |
 
 ## Fluxos principais
 
@@ -121,12 +121,12 @@ Detalhes de colunas: [implementacao.md](./implementacao.md#banco-de-dados).
 | Compra / carteira / pagamento | Públicos; IDs opacos (UUID) |
 | Dashboard | Cookie `rifa_dashboard` = `DASHBOARD_SECRET` |
 | PIX | Gerado server-side; valor e txid amarrados ao pedido |
-| Env | Segredos só no servidor (`.env` / Render) |
+| Env | Segredos só no servidor (`.env` / Vercel) |
 
 ## Ambientes
 
 | Ambiente | Front | API | `PUBLIC_APP_URL` |
 | --- | --- | --- | --- |
-| Local | Vite `:5173` | `:3001` (proxy) | `http://localhost:5173` |
+| Local | Vite `:5173` | `:3001` (`local.ts`, proxy) | `http://localhost:5173` |
 | LAN | Vite `0.0.0.0:5173` | `0.0.0.0:3001` | `http://<IP>:5173` via `dev:lan` |
-| Produção | Estático servido pela API | `PORT` (Render) | `https://….onrender.com` |
+| Produção | Vercel service `web` | Vercel service `api` (Function) | `https://…` (ou `$VERCEL_URL`) |

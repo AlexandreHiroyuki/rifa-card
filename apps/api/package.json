@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=../../.env src/standalone.ts",
+    "dev": "tsx watch --env-file=../../.env src/local.ts",
     "build": "tsc",
     "build:vercel": "node scripts/build-vercel.mjs",
-    "start": "node dist/standalone.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio"

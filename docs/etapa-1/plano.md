@@ -35,9 +35,8 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 | Carteira por UUID | Reuso de usuário por telefone/Instagram |
 | Dashboard | Confirmar / cancelar + link da carteira |
 | Auth simples | Cookie httpOnly com segredo compartilhado |
-| Monorepo deployável | Um processo serve API + SPA estática |
+| Monorepo deployável | Vercel Services (web + api) + Neon |
 | Brand Tamandutech | Tokens de cor/fonte do manual |
-| Blueprint Render | Web free + Postgres free |
 
 ## Fora de escopo (Etapa 1)
 
@@ -46,7 +45,7 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 - Cartas colecionáveis / sorteio visual
 - Multi-vendedor na mesma instância
 - App nativo ou PWA completa
-- Backups e HA (limites do plano free)
+- Backups e HA (limites do free tier / Neon)
 
 ## Premissas de produto
 
@@ -71,6 +70,6 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 - [x] Comprar rifas e obter PIX válido (EMV)
 - [x] Carteira estável por usuário (UUID) com reuso por contato
 - [x] Dashboard confirma/cancela com auth por cookie
-- [x] Build único: `pnpm build && pnpm start`
-- [x] Deploy documentado no Render free (`render.yaml`)
+- [x] Build: `pnpm build` (local/CI typecheck); produção via Vercel
+- [x] Deploy documentado: Vercel Services + Neon (`vercel.json`; Render removido)
 - [x] Identidade visual Tamandutech no front

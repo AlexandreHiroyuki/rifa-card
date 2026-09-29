@@ -10,11 +10,11 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 **Trade-off:** Exige `pnpm --filter @rifa-card/shared build` antes do dev na primeira vez / após mudanças no shared.
 
-## 2. SvelteKit como SPA estática + Hono único em produção
+## 2. SvelteKit SPA + API Hono (Vercel Services)
 
-**Decisão:** `@sveltejs/adapter-static` com `ssr=false`; em produção a API serve `apps/web/build`.
+**Decisão (atual):** `@sveltejs/adapter-static` com `ssr=false`; produção = Vercel services `web` + `api` + Neon. Local: Vite + `local.ts`.
 
-**Por quê:** Um único processo por vendedor (plano free). Sem Node separado para SSR. Deploy simples no Render.
+**Histórico:** Etapa 1 usava um único processo Node (Render) servindo SPA+API — **abandonado**.
 
 **Trade-off:** Sem SSR/SEO; aceitável para app de venda privada por link.
 
@@ -28,9 +28,7 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 **Decisão:** Drizzle ORM, migrations SQL versionadas, Postgres 16.
 
-**Por quê:** Schema tipado próximo ao SQL; migrations previsíveis; Postgres disponível no free tier (Docker local / Render).
-
-**Trade-off:** Free Postgres no Render expira em 30 dias e sem backup — ok para MVP por vendedor, não para produção crítica.
+**Por quê:** Schema tipado próximo ao SQL; migrations previsíveis; Postgres via Docker local ou **Neon** em produção.
 
 ## 5. PIX estático EMV (sem PSP)
 
@@ -82,21 +80,19 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 **Decisão:** Links/QR da carteira usam env, não `window.location` no servidor.
 
-**Por quê:** Em LAN o hostname do PC (`localhost`) não funciona no celular. `dev:lan` e Blueprint Render injetam a URL correta.
+**Por quê:** Em LAN o hostname do PC (`localhost`) não funciona no celular. `dev:lan` e `PUBLIC_APP_URL` / `$VERCEL_URL` em produção.
 
-## 12. Migrate no `pnpm start` (não só pre-deploy)
+## 12. Migrate no build da service `api` (Vercel)
 
-**Decisão:** `start` = `db:migrate && api start`.
+**Decisão:** `vercel.json` `buildCommand` da api roda `pnpm db:migrate` (Neon unpooled).
 
-**Por quê:** Pre-deploy do Render **não existe no plano free**. Garantir schema atualizado a cada boot.
-
-**Trade-off:** Migração roda também em restarts/cold start; migrations devem ser idempotentes (Drizzle journal).
+**Histórico:** Em Render, migrate rodava no `pnpm start` (sem pre-deploy no free) — **removido**.
 
 ## 13. Carregar `.env` sem `--env-file` obrigatório na produção
 
-**Decisão:** `loadDotenv()` opcional na API; `start` sem `--env-file`; drizzle.config lê `.env` da raiz.
+**Decisão:** `loadDotenv()` opcional na API; drizzle.config lê `.env` da raiz; Vercel injeta env.
 
-**Por quê:** Render injeta env; `--env-file=.env` quebrava o start quando o arquivo não existe.
+**Por quê:** Plataforma injeta env; `--env-file=.env` quebrava quando o arquivo não existe.
 
 ## 14. Brand Tamandutech no CSS
 

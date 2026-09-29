@@ -6,7 +6,7 @@ let loaded = false;
 
 /**
  * Loads repo-root `.env` if present, without overriding existing process.env
- * (so Render / shell exports always win). Safe when the file is missing.
+ * (so Vercel / shell exports always win). Safe when the file is missing.
  */
 export function loadDotenv(): void {
   if (loaded) return;

@@ -59,45 +59,20 @@ O script detecta o IP da LAN, sobe API + web em `0.0.0.0` e imprime a URL (ex.: 
 - Se não carregar: no Windows, permita entrada TCP nas portas **5173** e **3001** (Firewall do Windows)
 - Links/QR da carteira usam o IP da LAN enquanto `dev:lan` estiver rodando
 
-## Deploy no Render (plano free)
+## Deploy na Vercel (Services + Neon)
 
-O arquivo [`render.yaml`](render.yaml) define um **Web Service** + **Postgres** free.
-
-1. Suba o repositório no GitHub/GitLab
-2. No [Render Dashboard](https://dashboard.render.com): **New → Blueprint** → selecione o repo
-3. Informe `PIX_KEY`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` e `GITHUB_ALLOWED_LOGINS` quando o Blueprint pedir (e configure o callback da OAuth App)
-4. Aguarde o primeiro deploy (`pnpm build` + `pnpm start`, que roda migrations e sobe a API servindo o front)
-
-Ou manualmente:
-
-| Campo             | Valor                                                             |
-| ----------------- | ----------------------------------------------------------------- |
-| Root Directory    | *(vazio — raiz do monorepo)*                                      |
-| Build Command     | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
-| Start Command     | `pnpm start`                                                      |
-| Health Check Path | `/api/health`                                                     |
-
-Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_APP_URL` (`https://…onrender.com`), `DATABASE_URL` (do Postgres Render), `PIX_*`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_ALLOWED_LOGINS`, `SESSION_SECRET`, `COOKIE_SECURE=true`.
-
-### Limites do free (importante)
-
-- Web **dorme após 15 min** sem tráfego → ~1 min de cold start
-- Postgres free: **1 GB**, **1 por workspace**, **expira em 30 dias**, sem backup
-- Pre-deploy **não existe no free** — por isso `pnpm start` já roda `db:migrate`
-
-## Deploy na Vercel (Services)
-
-Arquivo: [`vercel.json`](vercel.json) — um projeto com services `web` + `api`.
+**Único caminho de produção.** Arquivo: [`vercel.json`](vercel.json) — services `web` + `api`.
 
 1. Crie um banco no [Neon](https://neon.tech) (ou integração Neon no Marketplace da Vercel)
-2. Copie **pooled** → `DATABASE_URL` e **direct** → `DATABASE_URL_UNPOOLED` (ambas no Build)
+2. Copie **pooled** → `DATABASE_URL` e **direct** → `DATABASE_URL_UNPOOLED` (ambas no **Build**)
 3. Importe o repo no [Vercel](https://vercel.com) (root = monorepo; usa `vercel.json`)
-4. Configure as demais env da tabela abaixo
+4. Configure as demais env da tabela abaixo (**Production** + **Preview**; banco também no **Build**)
 5. Callback OAuth: `https://SEU-DOMINIO/api/auth/github/callback`
 6. Opcional: `PUBLIC_APP_URL` no domínio customizado (senão usa `https://$VERCEL_URL`)
 
-Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes: [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md).
+Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md).
 
+> Render / `render.yaml` foram **removidos**. Não há mais deploy de um único processo Node servindo SPA+API.
 ## Variáveis de ambiente
 
 | Variável                | Descrição                                                            |
@@ -107,7 +82,7 @@ Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes: [`docs/etapa-1/
 | `PUBLIC_APP_URL`        | URL pública (links/QR); na Vercel pode omitir e usar `$VERCEL_URL`   |
 | `DATABASE_URL`          | Postgres runtime (Neon: use a URL **pooled** `-pooler`)              |
 | `DATABASE_URL_UNPOOLED` | Neon: URL **direct** para migrations / drizzle-kit (opcional local)  |
-| `DATABASE_SSL`          | Opcional: `true`/`false` para forçar TLS (auto em hosts Render/Neon) |
+| `DATABASE_SSL`          | Opcional: `true`/`false` para forçar TLS (auto em Neon/`sslmode=require`) |
 | `PIX_KEY`               | Chave PIX (e-mail, CPF, telefone ou EVP)                             |
 | `PIX_MERCHANT_NAME`     | Nome no BR Code (máx. 25 chars)                                      |
 | `PIX_MERCHANT_CITY`     | Cidade no BR Code (máx. 15 chars)                                    |
@@ -118,39 +93,35 @@ Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes: [`docs/etapa-1/
 | `GITHUB_ALLOWED_LOGINS` | Usernames GitHub permitidos no dashboard (csv)                       |
 | `SESSION_SECRET`        | Segredo HMAC do cookie de sessão                                     |
 | `GITHUB_REDIRECT_URI`   | Opcional; default `{PUBLIC_APP_URL}/api/auth/github/callback`        |
-| `PORT`                  | Porta da API (padrão `3001`; Render define automaticamente)          |
+| `PORT`                  | Porta da API em **local** (padrão `3001`)                            |
 | `COOKIE_SECURE`         | `true` em HTTPS; na Vercel default `true` se omitido                 |
 
 ## Scripts
 
 | Comando            | Descrição                                                         |
 | ------------------ | ----------------------------------------------------------------- |
-| `pnpm dev`         | Shared (watch) + API + front                                      |
+| `pnpm dev`         | Shared (watch) + API local + front                                |
 | `pnpm dev:web`     | Shared (watch) + front                                            |
-| `pnpm dev:api`     | Shared (watch) + API                                              |
+| `pnpm dev:api`     | Shared (watch) + API local                                        |
 | `pnpm dev:lan`     | Igual ao `dev`, mas acessível pelo celular na Wi‑Fi               |
-| `pnpm build`       | Build de shared, web e api                                        |
-| `pnpm start`       | Migra o banco e sobe a API (serve `/api` + build estático do web) |
+| `pnpm build`       | Build de shared, web e api (tsc; typecheck/local)                 |
 | `pnpm db:generate` | Gera migration Drizzle                                            |
 | `pnpm db:migrate`  | Aplica migrations                                                 |
 
-## Produção (um processo por vendedor)
+## Produção
 
-1. Provisionar Postgres e preencher env (ou use o Blueprint do Render)
-2. `pnpm build && pnpm start`
-3. A API escuta em `PORT` e serve os arquivos estáticos do web
-
-Defina `PUBLIC_APP_URL` (HTTPS) e `COOKIE_SECURE=true`.
+1. Neon + env no projeto Vercel (ver tabela e [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md))
+2. Push para a branch ligada ao projeto (ou deploy via dashboard)
+3. Migrations rodam no `buildCommand` da service `api`
 
 ## Estrutura
 
 ```
 apps/web          SvelteKit (form, PIX, carteira, dashboard)
-apps/api          Hono + Drizzle
+apps/api          Hono + Drizzle (Vercel entry: src/index.ts; local: src/local.ts)
 packages/shared   Zod + preço + catálogo de cartas
 docs/             Planos e implementações por etapa
-render.yaml       Blueprint Render (free)
-vercel.json       Vercel Services (web + api)
+vercel.json       Vercel Services (web + api) + Neon migrate no build
 ```
 
 ## Adicionar uma carta nova

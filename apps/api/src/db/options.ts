@@ -1,6 +1,6 @@
 /**
  * Shared postgres.js options for app + migrations.
- * Render/Neon/Supabase need TLS; local Docker usually does not.
+ * Neon/Supabase need TLS; local Docker usually does not.
  *
  * Neon: use a pooled URL (`-pooler` hostname) for the app and a direct
  * (unpooled) URL for migrations — see `resolveRuntimeDatabaseUrl` /
