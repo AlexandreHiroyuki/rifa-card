@@ -74,6 +74,7 @@ O script detecta o IP da LAN, sobe API + web em `0.0.0.0` e imprime a URL (ex.: 
 Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md).
 
 > Render / `render.yaml` foram **removidos**. Não há mais deploy de um único processo Node servindo SPA+API.
+
 ## Variáveis de ambiente
 
 | Variável                | Descrição                                                            |
