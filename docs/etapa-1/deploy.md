@@ -181,9 +181,11 @@ vercel dev
 | | Render | Vercel |
 | --- | --- | --- |
 | Processo | 1 web Node serve API + estáticos | 2 services + rewrites |
-| Entry API | `apps/api/src/server.ts` | `apps/api/src/index.ts` (`export default`) |
+| Entry API | `apps/api/src/standalone.ts` | `apps/api/src/index.ts` (`export default`) |
 | Migrate | `pnpm start` | `buildCommand` da service `api` |
 | Postgres | Blueprint free | **Neon** (pooled + unpooled) |
+
+> **Entrypoint Vercel:** `@vercel/hono` só aceita arquivos cujo conteúdo importa `"hono"` e cujo nome está na lista (`index` / `server` / `app`, com ou sem `src/`). O entry serverless **precisa** ser `src/index.ts` (com `import … from "hono"`). O processo Node longo fica em `standalone.ts` de propósito — se chamar `serve()` num arquivo detectável, a Function sobe e quebra com `FUNCTION_INVOCATION_FAILED`.
 
 ## TLS / Postgres hospedado
 
