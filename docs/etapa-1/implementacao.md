@@ -167,7 +167,8 @@ Env: `PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_MESSAGE` (opciona
 | `ORGANIZATION_NAME` | sim | UI / config |
 | `EVENT_TITLE` | sim | UI / config |
 | `PUBLIC_APP_URL` | sim | Links/QR carteira |
-| `DATABASE_URL` | sim | Postgres |
+| `DATABASE_URL` | sim | Postgres runtime (Neon: pooled) |
+| `DATABASE_URL_UNPOOLED` | não* | Neon direct para migrate/drizzle-kit (*recomendado com Neon) |
 | `DATABASE_SSL` | não | Forçar TLS (`true`/`false`); auto em hosts Render/Neon |
 | `PIX_KEY` | sim | Chave PIX |
 | `PIX_MERCHANT_NAME` | sim | EMV 59 |
