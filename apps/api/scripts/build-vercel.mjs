@@ -1,5 +1,5 @@
 import * as esbuild from "esbuild";
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,10 +12,10 @@ rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 /**
- * Bundle the Vercel entry + workspace `@rifa-card/shared` into one ESM file.
- * `@vercel/hono` with `outputDirectory: dist` deploys that folder as `/var/task`.
- * Emit `.mjs` and a local `package.json` `"type":"module"` so Node never treats
- * the entry as CJS (`Cannot use import statement outside a module`).
+ * Self-contained ESM Function for Vercel (`outputDirectory: dist` → `/var/task`).
+ * Bundle ALL app deps (hono, postgres, drizzle, shared, …) — dist has no
+ * node_modules. Keep a dead `import("hono")` so `@vercel/hono` entry REGEX still
+ * matches after bundling removes real imports.
  */
 await esbuild.build({
   absWorkingDir: root,
@@ -27,13 +27,15 @@ await esbuild.build({
   target: "node20",
   sourcemap: false,
   legalComments: "none",
-  external: [
-    "hono",
-    "hono/*",
-    "@hono/node-server",
-    "@hono/node-server/*",
-    "postgres",
-  ],
+  // No `external`: Vercel ships only dist/, not node_modules.
+  packages: "bundle",
+  banner: {
+    js: [
+      "// @vercel/hono entry detection (side-effect free; hono is bundled below)",
+      'false && import("hono");',
+      "",
+    ].join("\n"),
+  },
 });
 
 writeFileSync(
@@ -41,6 +43,15 @@ writeFileSync(
   `${JSON.stringify({ type: "module" }, null, 2)}\n`,
 );
 
+const bundled = readFileSync(outfile, "utf8");
+const honoDetect =
+  /(?:from|require|import)\s*(?:\(\s*)?["']hono["']\s*(?:\))?/.test(bundled);
+if (!honoDetect) {
+  throw new Error(
+    'bundled dist/index.mjs missing hono import marker required by @vercel/hono',
+  );
+}
+
 console.log(
-  `bundled ${path.relative(root, outfile)} (+ package.json type=module)`,
+  `bundled ${path.relative(root, outfile)} (${(bundled.length / 1024).toFixed(1)} KiB, hono-detect=ok, type=module)`,
 );
