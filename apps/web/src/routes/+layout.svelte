@@ -17,11 +17,9 @@
 </script>
 
 <svelte:head>
-  <title>
-    {config
-      ? `${config.eventTitle} · ${config.organizationName}`
-      : "Rifa Card"}
-  </title>
+  {#if config}
+    <title>{config.eventTitle} · {config.organizationName}</title>
+  {/if}
 </svelte:head>
 
 {@render children()}

@@ -108,16 +108,25 @@ TLS automático, `prepare: false` no pooler, pool pequeno em serverless.
 | --- | --- | --- |
 | `DATABASE_URL` | Runtime + Build | Neon **pooled** (`-pooler`) |
 | `DATABASE_URL_UNPOOLED` | Build (obrigatória) | Neon **direct** (migrate) |
-| `ORGANIZATION_NAME`, `EVENT_TITLE` | Runtime | |
+| `ORGANIZATION_NAME`, `EVENT_TITLE` | Runtime + **Build** | Build alimenta `og:title` / descrição no HTML estático |
 | `PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_MESSAGE` | Runtime | |
 | `RAFFLE_PREFIX` | Runtime | default `10` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_ALLOWED_LOGINS` | Runtime | allowlist csv |
 | `SESSION_SECRET` | Runtime | string longa aleatória |
-| `PUBLIC_APP_URL` | Runtime | domínio canônico; se omitir → `https://$VERCEL_URL` |
+| `PUBLIC_APP_URL` | Runtime + **Build** | domínio canônico; Build → `og:url` / `og:image` absolutos; se omitir → `https://$VERCEL_URL` |
+| `PUBLIC_OG_DESCRIPTION` | Build (opcional) | override do texto do preview; senão gera a partir do título |
 | `COOKIE_SECURE` | Runtime | opcional; default `true` quando `VERCEL=1` |
 | `GITHUB_REDIRECT_URI` | Runtime | opcional; default `{PUBLIC_APP_URL}/api/auth/github/callback` |
 
 5. GitHub OAuth App callback: `https://SEU-DOMINIO/api/auth/github/callback`
+
+### Link preview (WhatsApp / Open Graph)
+
+O front é SPA (`adapter-static`, `ssr=false`). O WhatsApp só lê o HTML inicial — as tags OG ficam em `apps/web/src/app.html` (substituídas no **build** via `PUBLIC_*`).
+
+1. Garanta `PUBLIC_APP_URL` (domínio HTTPS canônico) e `ORGANIZATION_NAME` / `EVENT_TITLE` no escopo **Build** do projeto Vercel (não só Runtime).
+2. Asset: `https://<dominio>/og-image.png` (1200×630 em `apps/web/static/og-image.png`).
+3. Após o deploy, force o recache no [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) (“Scrape Again”) e/ou cole a URL num chat WhatsApp.
 
 ### Checklist pós-deploy
 
@@ -126,6 +135,7 @@ TLS automático, `prepare: false` no pooler, pool pequeno em serverless.
 3. Abrir `/` e criar um pedido de teste
 4. Login `/dashboard` com usuário na allowlist
 5. Confirmar pedido e abrir QR da carteira (URL HTTPS)
+6. `curl -sL https://<dominio>/ | grep og:title` — título/descrição/imagem absolutos; validar preview no Sharing Debugger / WhatsApp
 
 ### Local com Vercel CLI
 

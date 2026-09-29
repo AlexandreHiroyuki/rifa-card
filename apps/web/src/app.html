@@ -8,6 +8,56 @@
     />
     <meta name="theme-color" content="#0a0a0a" />
     <link rel="icon" type="image/png" href="%sveltekit.assets%/tamandutech-logo.png" />
+
+    <!--
+      Open Graph / Twitter — baked into the static index.html at build time.
+      WhatsApp scrapers only see this initial HTML (SPA client meta is ignored).
+      Requires PUBLIC_APP_URL (or VERCEL_URL) at web build for absolute og:image/og:url.
+    -->
+    <title>%sveltekit.env.PUBLIC_EVENT_TITLE% · %sveltekit.env.PUBLIC_ORGANIZATION_NAME%</title>
+    <meta name="description" content="%sveltekit.env.PUBLIC_OG_DESCRIPTION%" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta
+      property="og:site_name"
+      content="%sveltekit.env.PUBLIC_ORGANIZATION_NAME%"
+    />
+    <meta
+      property="og:title"
+      content="%sveltekit.env.PUBLIC_EVENT_TITLE% · %sveltekit.env.PUBLIC_ORGANIZATION_NAME%"
+    />
+    <meta
+      property="og:description"
+      content="%sveltekit.env.PUBLIC_OG_DESCRIPTION%"
+    />
+    <meta property="og:url" content="%sveltekit.env.PUBLIC_APP_URL%/" />
+    <meta
+      property="og:image"
+      content="%sveltekit.env.PUBLIC_APP_URL%/og-image.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="%sveltekit.env.PUBLIC_EVENT_TITLE% · %sveltekit.env.PUBLIC_ORGANIZATION_NAME%"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="%sveltekit.env.PUBLIC_EVENT_TITLE% · %sveltekit.env.PUBLIC_ORGANIZATION_NAME%"
+    />
+    <meta
+      name="twitter:description"
+      content="%sveltekit.env.PUBLIC_OG_DESCRIPTION%"
+    />
+    <meta
+      name="twitter:image"
+      content="%sveltekit.env.PUBLIC_APP_URL%/og-image.png"
+    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
