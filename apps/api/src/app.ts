@@ -48,9 +48,9 @@ function sessionCookieOptions() {
 }
 
 export function createApp() {
-  const app = new Hono().basePath("/api");
+  const routes = new Hono();
 
-  app.use(
+  routes.use(
     "*",
     cors({
       origin: (origin) => origin || env.publicAppUrl,
@@ -58,9 +58,9 @@ export function createApp() {
     }),
   );
 
-  app.get("/health", (c) => c.json({ ok: true }));
+  routes.get("/health", (c) => c.json({ ok: true }));
 
-  app.get("/config", (c) =>
+  routes.get("/config", (c) =>
     c.json({
       organizationName: env.organizationName,
       eventTitle: env.eventTitle,
@@ -68,7 +68,7 @@ export function createApp() {
     }),
   );
 
-  app.post("/orders", async (c) => {
+  routes.post("/orders", async (c) => {
     try {
       const body = await c.req.json();
       const input = createOrderSchema.parse(body);
@@ -83,7 +83,7 @@ export function createApp() {
     }
   });
 
-  app.get("/orders/:orderId", async (c) => {
+  routes.get("/orders/:orderId", async (c) => {
     const order = await getOrderById(c.req.param("orderId"));
     if (!order) {
       return c.json({ error: "Pedido não encontrado" }, 404);
@@ -91,7 +91,7 @@ export function createApp() {
     return c.json(order);
   });
 
-  app.get("/wallet/:userId", async (c) => {
+  routes.get("/wallet/:userId", async (c) => {
     const wallet = await getWallet(c.req.param("userId"));
     if (!wallet) {
       return c.json({ error: "Carteira não encontrada" }, 404);
@@ -99,7 +99,7 @@ export function createApp() {
     return c.json(wallet);
   });
 
-  app.post("/wallet/:userId/raffles/:number/draw", async (c) => {
+  routes.post("/wallet/:userId/raffles/:number/draw", async (c) => {
     const userId = c.req.param("userId");
     const number = decodeURIComponent(c.req.param("number"));
     const result = await drawRaffleCard(userId, number);
@@ -114,7 +114,7 @@ export function createApp() {
     });
   });
 
-  app.get("/auth/dashboard", (c) => {
+  routes.get("/auth/dashboard", (c) => {
     const user = getDashboardUserFromCookie(c);
     if (!user) {
       return c.json({ authenticated: false });
@@ -125,7 +125,7 @@ export function createApp() {
     });
   });
 
-  app.get("/auth/github", (c) => {
+  routes.get("/auth/github", (c) => {
     if (env.githubAllowedLogins.length === 0) {
       return c.json(
         {
@@ -150,7 +150,7 @@ export function createApp() {
     return c.redirect(url.toString());
   });
 
-  app.get("/auth/github/callback", async (c) => {
+  routes.get("/auth/github/callback", async (c) => {
     const code = c.req.query("code");
     const state = c.req.query("state");
     const storedState = getCookie(c, GITHUB_OAUTH_STATE_COOKIE);
@@ -187,17 +187,17 @@ export function createApp() {
     }
   });
 
-  app.post("/auth/dashboard/logout", (c) => {
+  routes.post("/auth/dashboard/logout", (c) => {
     deleteCookie(c, DASHBOARD_COOKIE, { path: "/" });
     return c.json({ ok: true });
   });
 
-  app.get("/dashboard/orders", requireDashboardAuth, async (c) => {
+  routes.get("/dashboard/orders", requireDashboardAuth, async (c) => {
     const data = await listDashboardOrders();
     return c.json(data);
   });
 
-  app.post(
+  routes.post(
     "/dashboard/orders/:id/confirm",
     requireDashboardAuth,
     async (c) => {
@@ -209,7 +209,7 @@ export function createApp() {
     },
   );
 
-  app.post(
+  routes.post(
     "/dashboard/orders/:id/cancel",
     requireDashboardAuth,
     async (c) => {
@@ -221,5 +221,9 @@ export function createApp() {
     },
   );
 
+  // Mount at /api (public URL) and / (Vercel may strip the /api rewrite prefix).
+  const app = new Hono();
+  app.route("/api", routes);
+  app.route("/", routes);
   return app;
 }

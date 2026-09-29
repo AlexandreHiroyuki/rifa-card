@@ -1,7 +1,26 @@
-import { defaultRafflePrefix } from '@rifa-card/shared';
-import { loadDotenv } from './lib/load-dotenv.js';
+import { defaultRafflePrefix } from "@rifa-card/shared";
+import { loadDotenv } from "./lib/load-dotenv.js";
 
 loadDotenv();
+
+export type AppEnv = {
+  port: number;
+  organizationName: string;
+  eventTitle: string;
+  publicAppUrl: string;
+  databaseUrl: string;
+  pixKey: string;
+  pixMerchantName: string;
+  pixMerchantCity: string;
+  pixMessage: string;
+  cookieSecure: boolean;
+  rafflePrefix: string;
+  githubClientId: string;
+  githubClientSecret: string;
+  githubAllowedLogins: string[];
+  sessionSecret: string;
+  githubRedirectUri: string;
+};
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -14,7 +33,7 @@ function required(name: string): string {
 function parseAllowedLogins(raw: string | undefined): string[] {
   if (!raw?.trim()) return [];
   return raw
-    .split(',')
+    .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 }
@@ -23,7 +42,6 @@ function resolvePublicAppUrl(): string {
   const explicit = process.env.PUBLIC_APP_URL?.trim();
   if (explicit) return explicit.replace(/\/$/, "");
 
-  // Vercel injects host without scheme (prefer deployment URL for preview OAuth)
   const vercelHost =
     process.env.VERCEL_URL?.trim() ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
@@ -35,35 +53,45 @@ function resolvePublicAppUrl(): string {
   throw new Error("Missing required environment variable: PUBLIC_APP_URL");
 }
 
-const publicAppUrl = resolvePublicAppUrl();
+function buildEnv(): AppEnv {
+  const publicAppUrl = resolvePublicAppUrl();
+  return {
+    port: Number(process.env.PORT ?? 3001),
+    organizationName: required("ORGANIZATION_NAME"),
+    eventTitle: required("EVENT_TITLE"),
+    publicAppUrl,
+    databaseUrl: required("DATABASE_URL"),
+    pixKey: required("PIX_KEY"),
+    pixMerchantName: required("PIX_MERCHANT_NAME"),
+    pixMerchantCity: required("PIX_MERCHANT_CITY"),
+    pixMessage: process.env.PIX_MESSAGE?.trim() || "",
+    cookieSecure:
+      process.env.COOKIE_SECURE === "true" ||
+      (process.env.COOKIE_SECURE !== "false" && process.env.VERCEL === "1"),
+    rafflePrefix: process.env.RAFFLE_PREFIX?.trim() || defaultRafflePrefix(),
+    githubClientId: required("GITHUB_CLIENT_ID"),
+    githubClientSecret: required("GITHUB_CLIENT_SECRET"),
+    githubAllowedLogins: parseAllowedLogins(process.env.GITHUB_ALLOWED_LOGINS),
+    sessionSecret: required("SESSION_SECRET"),
+    githubRedirectUri:
+      process.env.GITHUB_REDIRECT_URI?.trim() ||
+      `${publicAppUrl}/api/auth/github/callback`,
+  };
+}
 
-export const env = {
-  port: Number(process.env.PORT ?? 3001),
-  organizationName: required("ORGANIZATION_NAME"),
-  eventTitle: required("EVENT_TITLE"),
-  publicAppUrl,
-  databaseUrl: required("DATABASE_URL"),
-  pixKey: required("PIX_KEY"),
-  pixMerchantName: required("PIX_MERCHANT_NAME"),
-  pixMerchantCity: required("PIX_MERCHANT_CITY"),
-  /** Mensagem exibida ao pagador no PIX (infoAdicional / EMV 26-02). */
-  pixMessage: process.env.PIX_MESSAGE?.trim() || "",
-  cookieSecure:
-    process.env.COOKIE_SECURE === "true" ||
-    (process.env.COOKIE_SECURE !== "false" && process.env.VERCEL === "1"),
-  /** Seller code in raffle numbers (`{prefix}-{NNN}`). Default `10`. */
-  rafflePrefix: process.env.RAFFLE_PREFIX?.trim() || defaultRafflePrefix(),
+let cached: AppEnv | undefined;
 
-  githubClientId: required("GITHUB_CLIENT_ID"),
-  githubClientSecret: required("GITHUB_CLIENT_SECRET"),
-  /** Comma-separated GitHub usernames allowed on the dashboard. */
-  githubAllowedLogins: parseAllowedLogins(process.env.GITHUB_ALLOWED_LOGINS),
-  /** Used to HMAC-sign the dashboard session cookie. */
-  sessionSecret: required("SESSION_SECRET"),
-  githubRedirectUri:
-    process.env.GITHUB_REDIRECT_URI?.trim() ||
-    `${publicAppUrl}/api/auth/github/callback`,
-};
+/** Validate/load env on first use so the Vercel entry can catch boot errors. */
+export function getEnv(): AppEnv {
+  if (!cached) cached = buildEnv();
+  return cached;
+}
 
-export const DASHBOARD_COOKIE = 'rifa_dashboard';
-export const GITHUB_OAUTH_STATE_COOKIE = 'rifa_github_oauth_state';
+export const env: AppEnv = new Proxy({} as AppEnv, {
+  get(_target, prop, receiver) {
+    return Reflect.get(getEnv(), prop, receiver);
+  },
+});
+
+export const DASHBOARD_COOKIE = "rifa_dashboard";
+export const GITHUB_OAUTH_STATE_COOKIE = "rifa_github_oauth_state";

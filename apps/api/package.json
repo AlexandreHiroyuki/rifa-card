@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=../../.env src/standalone.ts",
+    "dev": "tsx watch --env-file=../../.env src/local.ts",
     "build": "tsc",
-    "start": "node dist/standalone.js",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio"
@@ -23,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^22.13.10",
     "drizzle-kit": "^0.30.5",
+    "esbuild": "^0.28.2",
     "typescript": "^5.8.2"
   }
 }

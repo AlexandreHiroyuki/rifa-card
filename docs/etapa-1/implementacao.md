@@ -169,7 +169,7 @@ Env: `PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY`, `PIX_MESSAGE` (opciona
 | `PUBLIC_APP_URL` | sim | Links/QR carteira |
 | `DATABASE_URL` | sim | Postgres runtime (Neon: pooled) |
 | `DATABASE_URL_UNPOOLED` | não* | Neon direct para migrate/drizzle-kit (*recomendado com Neon) |
-| `DATABASE_SSL` | não | Forçar TLS (`true`/`false`); auto em hosts Render/Neon |
+| `DATABASE_SSL` | não | Forçar TLS (`true`/`false`); auto em Neon/`sslmode=require` |
 | `PIX_KEY` | sim | Chave PIX |
 | `PIX_MERCHANT_NAME` | sim | EMV 59 |
 | `PIX_MERCHANT_CITY` | sim | EMV 60 |
@@ -190,7 +190,8 @@ Modelo: `.env.example`.
 | `pnpm dev:lan` | Dev com IP da Wi‑Fi em `PUBLIC_APP_URL` |
 | `pnpm dev:api` / `dev:web` | Isolados |
 | `pnpm build` | shared → web → api |
-| `pnpm start` | migrate + API (serve SPA) |
+| `pnpm build` | shared + web + api (tsc) |
+| `pnpm db:migrate` | aplica migrations |
 | `pnpm db:generate` | Nova migration |
 | `pnpm db:migrate` | Aplica migrations |
 | `pnpm db:studio` | Drizzle Studio (lê `.env` no config) |
@@ -208,4 +209,4 @@ Modelo: `.env.example`.
 | Schemas Zod | `packages/shared/src/schemas.ts` |
 | Vite proxy | `apps/web/vite.config.ts` |
 | LAN | `scripts/dev-lan.mjs` |
-| Render | `render.yaml` |
+| Vercel | `vercel.json` (Services + Neon) |

@@ -27,9 +27,8 @@ No roadmap isso aparece como `YY-XXX`: **YY é o código do vendedor**, não o a
 2. Homepage URL: valor de `PUBLIC_APP_URL`
 3. Authorization callback URL: `{PUBLIC_APP_URL}/api/auth/github/callback`  
    - Local: `http://localhost:5173/api/auth/github/callback` (proxy Vite)  
-   - Render: `https://SEU-SERVICO.onrender.com/api/auth/github/callback`
    - Vercel: `https://SEU-DOMINIO.vercel.app/api/auth/github/callback` (ou domínio custom)
-4. Copiar Client ID e gerar Client Secret → `.env` / Render / Vercel
+4. Copiar Client ID e gerar Client Secret → `.env` / Vercel
 
 ## Variáveis novas
 
@@ -56,4 +55,4 @@ No roadmap isso aparece como `YY-XXX`: **YY é o código do vendedor**, não o a
 - [x] Logout limpa sessão
 - [x] Pedidos protegidos por cookie de sessão (não mais secret em texto)
 - [x] Números `{código}-{NNN}` com prefixo configurável (default `10`)
-- [x] Docs + `.env.example` + `render.yaml` atualizados
+- [x] Docs + `.env.example` atualizados (deploy: Vercel + Neon; Render removido)
