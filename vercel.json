@@ -12,7 +12,13 @@
       "framework": "sveltekit-1",
       "installCommand": "cd ../.. && corepack enable && pnpm install --frozen-lockfile",
       "buildCommand": "cd ../.. && pnpm --filter @rifa-card/shared build && pnpm --filter @rifa-card/web build",
-      "outputDirectory": "build"
+      "outputDirectory": "build",
+      "rewrites": [
+        {
+          "source": "/(.*)",
+          "destination": "/index.html"
+        }
+      ]
     }
   },
   "rewrites": [
