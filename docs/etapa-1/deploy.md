@@ -69,10 +69,10 @@ SPA: rewrite `/(.*) → /index.html` na service `web` (rotas `/dashboard`, `/car
 
 | | Arquivo | Papel |
 | --- | --- | --- |
-| Vercel | `src/index.ts` → esbuild `dist/index.js` | `export default` Hono; `outputDirectory: dist` |
+| Vercel | `src/index.ts` → esbuild `dist/index.mjs` + `dist/package.json` (`"type":"module"`) | `export default` Hono; `outputDirectory: dist` |
 | Local | `src/local.ts` | `serve()` Node; **fora** dos nomes detectados por `@vercel/hono` |
 
-`@vercel/hono` só aceita entry cujo conteúdo importa `"hono"` e cujo nome é `index` / `server` / `app`. Chamar `serve()` num desses arquivos → `FUNCTION_INVOCATION_FAILED`.
+`@vercel/hono` só aceita entry cujo conteúdo importa `"hono"` e cujo nome é `index` / `server` / `app`. Chamar `serve()` num desses arquivos → `FUNCTION_INVOCATION_FAILED`. O bundle precisa ser ESM explícito (`.mjs` e/ou `"type":"module"` no `dist`); senão o runtime carrega como CJS.
 
 Se a Function bootar sem env, responde `503 { "error": "boot_failed", "message": "…" }`.
 

@@ -1,18 +1,21 @@
 import * as esbuild from "esbuild";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const outfile = path.join(root, "dist", "index.js");
+const outDir = path.join(root, "dist");
+const outfile = path.join(outDir, "index.mjs");
 
-mkdirSync(path.dirname(outfile), { recursive: true });
+// Fresh dist so tsc leftovers never ship as the Function entry.
+rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir, { recursive: true });
 
 /**
  * Bundle the Vercel entry + workspace `@rifa-card/shared` into one ESM file.
- * `@vercel/hono` with `outputDirectory: dist` picks this up; keep `hono` /
- * `postgres` external so the file still matches the hono-import REGEX and so
- * those deps resolve from node_modules.
+ * `@vercel/hono` with `outputDirectory: dist` deploys that folder as `/var/task`.
+ * Emit `.mjs` and a local `package.json` `"type":"module"` so Node never treats
+ * the entry as CJS (`Cannot use import statement outside a module`).
  */
 await esbuild.build({
   absWorkingDir: root,
@@ -33,4 +36,11 @@ await esbuild.build({
   ],
 });
 
-console.log(`bundled ${path.relative(root, outfile)}`);
+writeFileSync(
+  path.join(outDir, "package.json"),
+  `${JSON.stringify({ type: "module" }, null, 2)}\n`,
+);
+
+console.log(
+  `bundled ${path.relative(root, outfile)} (+ package.json type=module)`,
+);
