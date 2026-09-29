@@ -85,14 +85,28 @@ Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_AP
 - Postgres free: **1 GB**, **1 por workspace**, **expira em 30 dias**, sem backup
 - Pre-deploy **não existe no free** — por isso `pnpm start` já roda `db:migrate`
 
+## Deploy na Vercel (Services)
+
+Arquivo: [`vercel.json`](vercel.json) — um projeto com services `web` + `api`.
+
+1. Crie um banco no [Neon](https://neon.tech) (ou integração Neon no Marketplace da Vercel)
+2. Copie **pooled** → `DATABASE_URL` e **direct** → `DATABASE_URL_UNPOOLED` (ambas no Build)
+3. Importe o repo no [Vercel](https://vercel.com) (root = monorepo; usa `vercel.json`)
+4. Configure as demais env da tabela abaixo
+5. Callback OAuth: `https://SEU-DOMINIO/api/auth/github/callback`
+6. Opcional: `PUBLIC_APP_URL` no domínio customizado (senão usa `https://$VERCEL_URL`)
+
+Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes: [`docs/etapa-1/deploy.md`](docs/etapa-1/deploy.md).
+
 ## Variáveis de ambiente
 
 | Variável                | Descrição                                                            |
 | ----------------------- | -------------------------------------------------------------------- |
 | `ORGANIZATION_NAME`     | Nome da organização (ex.: Tamandutech)                               |
 | `EVENT_TITLE`           | Título da rifa (ex.: TamanduRifa)                                    |
-| `PUBLIC_APP_URL`        | URL pública da app (links/QR da carteira)                            |
-| `DATABASE_URL`          | Connection string Postgres                                           |
+| `PUBLIC_APP_URL`        | URL pública (links/QR); na Vercel pode omitir e usar `$VERCEL_URL`   |
+| `DATABASE_URL`          | Postgres runtime (Neon: use a URL **pooled** `-pooler`)              |
+| `DATABASE_URL_UNPOOLED` | Neon: URL **direct** para migrations / drizzle-kit (opcional local)  |
 | `DATABASE_SSL`          | Opcional: `true`/`false` para forçar TLS (auto em hosts Render/Neon) |
 | `PIX_KEY`               | Chave PIX (e-mail, CPF, telefone ou EVP)                             |
 | `PIX_MERCHANT_NAME`     | Nome no BR Code (máx. 25 chars)                                      |
@@ -105,7 +119,7 @@ Env obrigatórias no Web Service: `ORGANIZATION_NAME`, `EVENT_TITLE`, `PUBLIC_AP
 | `SESSION_SECRET`        | Segredo HMAC do cookie de sessão                                     |
 | `GITHUB_REDIRECT_URI`   | Opcional; default `{PUBLIC_APP_URL}/api/auth/github/callback`        |
 | `PORT`                  | Porta da API (padrão `3001`; Render define automaticamente)          |
-| `COOKIE_SECURE`         | `true` em produção HTTPS                                             |
+| `COOKIE_SECURE`         | `true` em HTTPS; na Vercel default `true` se omitido                 |
 
 ## Scripts
 
@@ -136,6 +150,7 @@ apps/api          Hono + Drizzle
 packages/shared   Zod + preço + catálogo de cartas
 docs/             Planos e implementações por etapa
 render.yaml       Blueprint Render (free)
+vercel.json       Vercel Services (web + api)
 ```
 
 ## Adicionar uma carta nova

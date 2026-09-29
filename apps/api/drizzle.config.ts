@@ -25,10 +25,12 @@ if (existsSync(envPath)) {
   }
 }
 
-const url = process.env.DATABASE_URL?.trim();
+const url =
+  process.env.DATABASE_URL_UNPOOLED?.trim() ||
+  process.env.DATABASE_URL?.trim();
 if (!url) {
   throw new Error(
-    "DATABASE_URL is required. Set it in the repo-root .env or the environment.",
+    "DATABASE_URL (or DATABASE_URL_UNPOOLED) is required. Set it in the repo-root .env or the environment.",
   );
 }
 

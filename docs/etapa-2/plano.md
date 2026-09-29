@@ -28,7 +28,8 @@ No roadmap isso aparece como `YY-XXX`: **YY é o código do vendedor**, não o a
 3. Authorization callback URL: `{PUBLIC_APP_URL}/api/auth/github/callback`  
    - Local: `http://localhost:5173/api/auth/github/callback` (proxy Vite)  
    - Render: `https://SEU-SERVICO.onrender.com/api/auth/github/callback`
-4. Copiar Client ID e gerar Client Secret → `.env` / Render
+   - Vercel: `https://SEU-DOMINIO.vercel.app/api/auth/github/callback` (ou domínio custom)
+4. Copiar Client ID e gerar Client Secret → `.env` / Render / Vercel
 
 ## Variáveis novas
 
