@@ -94,7 +94,7 @@ Registro das escolhas feitas no MVP e o motivo. Não é um ADR formal por arquiv
 
 **Por quê:** Plataforma injeta env; `--env-file=.env` quebrava quando o arquivo não existe.
 
-## 14. Brand Tamandutech no CSS
+## 14. Brand Hiro Techlab no CSS
 
 **Decisão:** Tokens no `app.css` (paleta deep/emerald/signal) + fontes Orbitron / Syne / Pixelify / Roboto.
 

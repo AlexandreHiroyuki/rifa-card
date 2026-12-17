@@ -36,7 +36,7 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 | Dashboard | Confirmar / cancelar + link da carteira |
 | Auth simples | Cookie httpOnly com segredo compartilhado |
 | Monorepo deployável | Vercel Services (web + api) + Neon |
-| Brand Tamandutech | Tokens de cor/fonte do manual |
+| Brand Hiro Techlab | Tokens de cor/fonte do manual |
 
 ## Fora de escopo (Etapa 1)
 
@@ -72,4 +72,4 @@ Não há gateway PIX automático nesta etapa: a confirmação é humana.
 - [x] Dashboard confirma/cancela com auth por cookie
 - [x] Build: `pnpm build` (local/CI typecheck); produção via Vercel
 - [x] Deploy documentado: Vercel Services + Neon (`vercel.json`; Render removido)
-- [x] Identidade visual Tamandutech no front
+- [x] Identidade visual Hiro Techlab no front
