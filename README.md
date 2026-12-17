@@ -79,7 +79,7 @@ Rewrites: `/api/*` → service `api`, resto → `web`. Detalhes e checklist: [`d
 
 | Variável                | Descrição                                                            |
 | ----------------------- | -------------------------------------------------------------------- |
-| `ORGANIZATION_NAME`     | Nome da organização (ex.: Tamandutech); também no **Build** (OG)     |
+| `ORGANIZATION_NAME`     | Nome da organização (ex.: Hiro Techlab); também no **Build** (OG)    |
 | `EVENT_TITLE`           | Título da rifa (ex.: TamanduRifa); também no **Build** (OG)          |
 | `PUBLIC_APP_URL`        | URL pública (links/QR + `og:url`/`og:image`); Vercel: `$VERCEL_URL`  |
 | `DATABASE_URL`          | Postgres runtime (Neon: use a URL **pooled** `-pooler`)              |
@@ -181,6 +181,10 @@ Descreva título, raridade e motivação. Detalhes técnicos: [`docs/etapa-3/imp
 ## Documentação
 
 Índice por etapa: [`docs/README.md`](docs/README.md).
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). © 2026 Alexandre Hiroyuki.
 
 ## Roadmap
 

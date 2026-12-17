@@ -18,7 +18,7 @@
   let {
     raffleNumber,
     cardIndex,
-    organizationName = "Tamandutech",
+    organizationName = "Hiro Techlab",
     drawing = false,
     justRevealed = false,
     onclick,

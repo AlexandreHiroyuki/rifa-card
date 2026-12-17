@@ -10,7 +10,7 @@
   import { api, fetchConfig, ApiError } from "$lib/api";
   import AppShell from "$lib/components/AppShell.svelte";
 
-  let organizationName = $state("Tamandutech");
+  let organizationName = $state("Hiro Techlab");
   let eventTitle = $state("TamanduRifa");
 
   let name = $state("");

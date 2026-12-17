@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tamandutech brand tokens (manual de marca) */
+/* Hiro Techlab brand tokens (manual de marca) */
 @theme {
   --color-deep: #062406;
   --color-forest: #1a5933;
@@ -183,7 +183,7 @@ select {
   color: #fff;
 }
 
-/* Collectible trading cards (layout inspired by Tamandutech card template) */
+/* Collectible trading cards (layout inspired by Hiro Techlab card template) */
 .tc {
   --tc-outer: #1d2b3a;
   --tc-metal-hi: #c9a882;

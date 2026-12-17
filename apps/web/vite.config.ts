@@ -25,7 +25,7 @@ function seedPublicOgEnv(mode: string): void {
   process.env.PUBLIC_ORGANIZATION_NAME =
     read("PUBLIC_ORGANIZATION_NAME") ||
     read("ORGANIZATION_NAME") ||
-    "Tamandutech";
+    "Hiro Techlab";
 
   process.env.PUBLIC_EVENT_TITLE =
     read("PUBLIC_EVENT_TITLE") || read("EVENT_TITLE") || "TamanduRifa";
