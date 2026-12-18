@@ -14,7 +14,7 @@
   "dependencies": {
     "@hono/node-server": "^1.14.1",
     "@rifa-card/shared": "workspace:*",
-    "drizzle-orm": "^0.41.0",
+    "drizzle-orm": "^0.45.2",
     "hono": "^4.7.5",
     "postgres": "^3.4.5",
     "tsx": "^4.19.3",
