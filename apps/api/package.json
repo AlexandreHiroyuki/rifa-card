@@ -15,7 +15,7 @@
     "@hono/node-server": "^1.14.1",
     "@rifa-card/shared": "workspace:*",
     "drizzle-orm": "^0.41.0",
-    "hono": "^4.7.5",
+    "hono": "^4.13.26",
     "postgres": "^3.4.5",
     "tsx": "^4.19.3",
     "zod": "^3.24.2"
